@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://yogeshpanchal0432-create.github.io/Pustak-Ghar-/sitemap.xml
