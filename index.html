@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d3b2f">
+<title>Pustak Ghar</title>
+<meta name="claude:search" content="Pustak Ghar is a free online book reading app with a Gujarati interface. Search tens of thousands of free, legal books from Project Gutenberg, Internet Archive and Open Library in English, Hindi and Gujarati, read them inside the app, download EPUB, TXT or PDF, and translate any text book into Gujarati, Hindi or English page by page. Saves your library and reading progress.">
+<style>
+:root{--bg:#f6f1e7;--card:#fff;--ink:#1f2a24;--mute:#6b746e;--pri:#1d3b2f;--acc:#e0912f;--line:#e4dccb}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Gujarati","Noto Sans Devanagari","Shruti","Mangal",sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:inherit}
+.hide{display:none!important}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:max(10px,env(safe-area-inset-top)) 14px 10px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.brand{display:flex;align-items:center;gap:10px;max-width:980px;margin:0 auto}
+.brand h1{margin:0;font-size:22px;letter-spacing:.3px;flex:1}
+.brand h1 small{display:block;font-size:11px;font-weight:400;opacity:.75;letter-spacing:1px}
+.tabbtn{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:999px;padding:8px 13px;font-size:14px;white-space:nowrap}
+.tabbtn.on{background:var(--acc);color:#1f1300;font-weight:700}
+.search{display:flex;gap:8px;max-width:980px;margin:10px auto 0}
+.search input{flex:1;border:0;border-radius:12px;padding:12px 14px;font-size:16px;background:#fff;color:var(--ink)}
+.search button{border:0;border-radius:12px;background:var(--acc);color:#1f1300;font-weight:800;padding:0 16px;font-size:16px}
+main{max-width:980px;margin:0 auto;padding:12px 14px 90px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:14px;white-space:nowrap;flex:none}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+h2.sec{font-size:18px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+h2.sec span{flex:1}
+h2.sec button{border:0;background:none;color:var(--pri);font-weight:700;font-size:14px}
+.row{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.row .book{width:118px;flex:none;scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px}
+.book{border:0;background:none;padding:0;text-align:left;color:inherit;display:flex;flex-direction:column;gap:5px}
+.cover{width:100%;aspect-ratio:2/3;border-radius:8px;background:linear-gradient(135deg,#2f5d4a,#1d3b2f);box-shadow:0 3px 8px rgba(0,0,0,.18);overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;padding:8px;text-align:center}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#ddd}
+.cover .lg{position:absolute;top:5px;left:5px;background:rgba(0,0,0,.6);color:#fff;font-size:10px;border-radius:5px;padding:2px 5px;z-index:1}
+.book .t{font-size:13px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.book .a{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{display:block;margin:16px auto;border:0;background:var(--pri);color:#fff;border-radius:12px;padding:11px 22px;font-size:15px}
+.msg{color:var(--mute);text-align:center;padding:24px 8px;font-size:15px}
+.spin{width:30px;height:30px;border:4px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:sp 1s linear infinite;margin:20px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.note{background:#fff7e6;border:1px solid #f1d7a6;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;margin:6px 0 4px}
+/* sheet */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:16px 16px max(20px,env(safe-area-inset-bottom))}
+.sheet .top{display:flex;gap:14px}
+.sheet .cover{width:120px;flex:none}
+.sheet h3{margin:0 0 4px;font-size:20px;line-height:1.25}
+.sheet .tr{color:var(--pri);font-weight:600;font-size:15px;margin:2px 0}
+.meta{font-size:13px;color:var(--mute);line-height:1.6}
+.close{float:right;border:0;background:rgba(0,0,0,.08);border-radius:50%;width:36px;height:36px;font-size:18px}
+.lbl{font-size:13px;font-weight:700;margin:14px 0 6px;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:0;border-radius:12px;padding:11px 14px;font-size:15px;font-weight:700;background:var(--pri);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.alt{background:#fff;color:var(--pri);border:1.5px solid var(--pri)}
+.btn.acc{background:var(--acc);color:#1f1300}
+.btn[disabled]{opacity:.5}
+/* reader */
+#reader{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--rbg,#fbf6ea);color:var(--rink,#2a2419)}
+#reader.dark{--rbg:#15181a;--rink:#d9d4c7}
+#reader.white{--rbg:#fff;--rink:#111}
+.rbar{display:flex;align-items:center;gap:6px;padding:max(8px,env(safe-area-inset-top)) 10px 8px;background:var(--pri);color:#fff}
+.rbar .ttl{flex:1;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:10px;min-width:40px;height:38px;padding:0 9px;font-size:15px}
+.ib.on{background:var(--acc);color:#1f1300;font-weight:700}
+.rtools{display:flex;gap:6px;align-items:center;padding:8px 10px;background:rgba(0,0,0,.05);overflow-x:auto;flex:none}
+#rtext{flex:1;overflow-y:auto;padding:18px max(18px,calc(50% - 340px)) 30px;line-height:1.75;font-size:var(--fs,19px)}
+#rtext p{margin:0 0 1em;white-space:pre-wrap}
+#rtext .orig{opacity:.55;font-size:.85em;border-left:3px solid var(--acc);padding-left:10px}
+#rframe{flex:1;border:0;width:100%;background:#fff}
+.rnav{display:flex;align-items:center;gap:10px;padding:8px 12px max(8px,env(safe-area-inset-bottom));background:rgba(0,0,0,.06);flex:none}
+.rnav input{flex:1;accent-color:var(--acc)}
+.rnav .pg{font-size:13px;min-width:74px;text-align:center}
+.rnav button{border:0;background:var(--pri);color:#fff;border-radius:10px;width:46px;height:40px;font-size:18px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;max-width:90vw;text-align:center}
+.prog{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
+.prog div{background:#fff;color:var(--ink);border-radius:16px;padding:20px;width:min(340px,88vw);text-align:center}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:12px 0}
+.bar i{display:block;height:100%;width:0;background:var(--acc)}
+#print{display:none}
+@media print{
+  body>*:not(#print){display:none!important}
+  #print{display:block;font-size:13pt;line-height:1.6;color:#000}
+  #print h1{text-align:center;margin-top:30vh}
+  #print .pb{page-break-before:always}
+  #print p{white-space:pre-wrap;margin:0 0 .8em}
+}
+@media (min-width:700px){.overlay{align-items:center}.sheet{border-radius:20px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>📚 પુસ્તક ઘર<small>ONLINE BOOK READER</small></h1>
+    <button class="tabbtn on" id="tHome">હોમ</button>
+    <button class="tabbtn" id="tLib">મારી લાઇબ્રેરી</button>
+  </div>
+  <form class="search" id="sform">
+    <input id="q" type="search" placeholder="પુસ્તક અથવા લેખક શોધો… (ગુજરાતી / हिन्दी / English)" autocomplete="off" aria-label="Search books">
+    <button type="submit" aria-label="Search">શોધો</button>
+  </form>
+</header>
+
+<main id="main"></main>
+
+<div id="sheetWrap" class="overlay hide"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<div id="reader" class="hide">
+  <div class="rbar">
+    <button class="ib" id="rBack" aria-label="Back">←</button>
+    <div class="ttl" id="rTitle"></div>
+    <button class="ib" id="rFsm" aria-label="Smaller text">A−</button>
+    <button class="ib" id="rFlg" aria-label="Bigger text">A+</button>
+    <button class="ib" id="rTheme" aria-label="Theme">🌙</button>
+  </div>
+  <div class="rtools" id="rTools">
+    <span style="font-size:13px;font-weight:700">ભાષા:</span>
+    <button class="ib" data-l="orig" style="background:rgba(0,0,0,.12);color:inherit">મૂળ</button>
+    <button class="ib" data-l="gu" style="background:rgba(0,0,0,.12);color:inherit">ગુજરાતી</button>
+    <button class="ib" data-l="hi" style="background:rgba(0,0,0,.12);color:inherit">हिन्दी</button>
+    <button class="ib" data-l="en" style="background:rgba(0,0,0,.12);color:inherit">English</button>
+    <label style="font-size:13px;white-space:nowrap;margin:0 8px 0 6px;flex:none"><input type="checkbox" id="rBoth"> મૂળ સાથે</label>
+    <button class="ib" id="rPdf" style="background:rgba(0,0,0,.12);color:inherit;white-space:nowrap">⬇ PDF</button>
+  </div>
+  <div id="rtext" tabindex="0"></div>
+  <iframe id="rframe" class="hide" title="Book" allowfullscreen></iframe>
+  <div class="rnav" id="rNav">
+    <button id="rPrev" aria-label="Previous page">‹</button>
+    <input type="range" id="rSlider" min="1" max="1" value="1" aria-label="Page">
+    <span class="pg" id="rPg"></span>
+    <button id="rNext" aria-label="Next page">›</button>
+  </div>
+</div>
+
+<div id="print"></div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LKEY='pustakGhar';
+let S;try{S=JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){S={}}
+S.saved=S.saved||{};S.prog=S.prog||{};S.fs=S.fs||19;S.theme=S.theme||'';
+const save=()=>{try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}};
+const LN={en:'English',hi:'हिन्दी',gu:'ગુજરાતી',orig:'મૂળ'};
+const LSHORT=l=>({en:'EN',hi:'हि',gu:'ગુ'}[l]||(l||'').toUpperCase().slice(0,3));
+function toast(t,ms=2600){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms)}
+
+/* ---------------- sources ---------------- */
+const GUT='https://gutendex.com/books/';
+async function getJSON(url,timeout=20000){
+  const c=new AbortController();const t=setTimeout(()=>c.abort(),timeout);
+  try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}
+  finally{clearTimeout(t)}
+}
+let jpN=0;
+function jsonp(url,timeout=20000){
+  return new Promise((res,rej)=>{
+    const cb='__jp'+(++jpN)+Date.now();const s=document.createElement('script');
+    const done=()=>{delete window[cb];s.remove();clearTimeout(t)};
+    const t=setTimeout(()=>{done();rej(new Error('timeout'))},timeout);
+    window[cb]=d=>{done();res(d)};
+    s.onerror=()=>{done();rej(new Error('jsonp'))};
+    s.src=url+(url.includes('?')?'&':'?')+'callback='+cb;document.head.appendChild(s);
+  });
+}
+function normG(b){
+  const f=b.formats||{};
+  return{id:'g'+b.id,src:'g',gid:b.id,title:b.title,author:(b.authors||[]).map(a=>a.name.split(', ').reverse().join(' ')).join(', ')||'—',
+    lang:(b.languages||['en'])[0],cover:f['image/jpeg']||'',downloads:b.download_count||0,
+    subjects:(b.subjects||[]).slice(0,4),formats:f};
+}
+async function gutSearch({q='',lang='',topic='',page=1}){
+  const p=new URLSearchParams({sort:'popular'});
+  if(q)p.set('search',q);if(lang)p.set('languages',lang);if(topic)p.set('topic',topic);if(page>1)p.set('page',page);
+  const d=await getJSON(GUT+'?'+p);
+  return{items:(d.results||[]).map(normG),more:!!d.next,total:d.count||0};
+}
+const IALANG={gu:'(guj OR Gujarati OR gujarati)',hi:'(hin OR Hindi OR hindi)',en:'(eng OR English)'};
+function normA(d){
+  const L=[].concat(d.language||[]).join(' ').toLowerCase();
+  const lang=/guj/.test(L)?'gu':/hin/.test(L)?'hi':/eng/.test(L)?'en':(L.slice(0,3)||'');
+  return{id:'a'+d.identifier,src:'a',ia:d.identifier,title:[].concat(d.title||'')[0]||d.identifier,author:[].concat(d.creator||[]).slice(0,2).join(', ')||'—',
+    lang,cover:'https://archive.org/services/img/'+encodeURIComponent(d.identifier),downloads:d.downloads||0,year:d.year||''};
+}
+async function iaSearch({q='',lang='gu',page=1,rows=24}){
+  let qq=`mediatype:texts AND language:${IALANG[lang]||IALANG.gu} AND NOT collection:(inlibrary OR printdisabled OR lendinglibrary)`;
+  if(q){const w=q.replace(/[():"\\]/g,' ').trim();qq+=` AND (title:(${w}) OR creator:(${w}) OR subject:(${w}))`}
+  const p=new URLSearchParams({q:qq,rows,page,output:'json'});
+  ['identifier','title','creator','language','downloads','year'].forEach(f=>p.append('fl[]',f));
+  p.append('sort[]','downloads desc');
+  const d=await jsonp('https://archive.org/advancedsearch.php?'+p);
+  const r=d.response||{};return{items:(r.docs||[]).map(normA),more:(r.start||0)+rows<(r.numFound||0),total:r.numFound||0};
+}
+async function olSearch(q){
+  const p=new URLSearchParams({q,limit:18,fields:'key,title,author_name,cover_i,ia,ebook_access,first_publish_year,language'});
+  const d=await getJSON('https://openlibrary.org/search.json?'+p);
+  return(d.docs||[]).map(b=>({id:'o'+b.key,src:'o',olkey:b.key,title:b.title,author:(b.author_name||[]).slice(0,2).join(', ')||'—',
+    lang:(b.language||[])[0]==='hin'?'hi':(b.language||[])[0]==='guj'?'gu':'en',cover:b.cover_i?`https://covers.openlibrary.org/b/id/${b.cover_i}-M.jpg`:'',
+    ia:(b.ia||[])[0]||'',access:b.ebook_access||'no_ebook',year:b.first_publish_year||''}));
+}
+
+/* ---------------- translation ---------------- */
+const TC=new Map();
+function chunks(text,max){
+  const out=[];let cur='';
+  for(const para of text.split(/\n\n/)){
+    let p=para;
+    while(p.length>max){const cut=p.lastIndexOf('. ',max)>max*.5?p.lastIndexOf('. ',max)+1:max;if(cur){out.push(cur);cur=''}out.push(p.slice(0,cut));p=p.slice(cut)}
+    if((cur+'\n\n'+p).length>max&&cur){out.push(cur);cur=p}else cur=cur?cur+'\n\n'+p:p;
+  }
+  if(cur)out.push(cur);return out;
+}
+async function gtx(text,tl,sl){
+  const u='https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl='+(sl||'auto')+'&tl='+tl+'&q='+encodeURIComponent(text);
+  const d=await getJSON(u,25000);
+  return(d[0]||[]).map(x=>x&&x[0]||'').join('');
+}
+async function mymem(text,tl,sl){
+  const parts=chunks(text,450);let out=[];
+  for(const p of parts){
+    const d=await getJSON('https://api.mymemory.translated.net/get?q='+encodeURIComponent(p)+'&langpair='+(sl&&sl!=='auto'?sl:'en')+'|'+tl);
+    out.push(d.responseData&&d.responseData.translatedText||p);
+  }
+  return out.join('\n\n');
+}
+async function translate(text,tl,sl){
+  if(!text.trim())return text;
+  const key=tl+'|'+text;if(TC.has(key))return TC.get(key);
+  const parts=chunks(text,1400);const out=[];
+  for(const p of parts){
+    let r;try{r=await gtx(p,tl,sl)}catch(e){r=await mymem(p,tl,sl)}
+    out.push(r);
+  }
+  const res=out.join('\n\n');TC.set(key,res);return res;
+}
+const hasIndic=s=>/[\u0900-\u0AFF]/.test(s);
+
+/* ---------------- views ---------------- */
+const main=$('#main');
+const TOPICS=[['','બધા'],['fiction','વાર્તા/નવલકથા'],['adventure','સાહસ'],['detective','જાસૂસી'],['children','બાળકો'],['love','પ્રેમ'],['science fiction','વિજ્ઞાન કથા'],['philosophy','તત્વજ્ઞાન'],['history','ઇતિહાસ'],['poetry','કવિતા'],['religion','ધર્મ'],['biography','જીવનચરિત્ર'],['science','વિજ્ઞાન'],['drama','નાટક'],['humor','હાસ્ય']];
+const LANGS=[['all','બધી ભાષા'],['en','English'],['hi','हिन्दी'],['gu','ગુજરાતી']];
+let V={tab:'home',lang:'all',topic:'',q:''};
+
+function card(b){
+  const c=b.cover?`<img loading="lazy" alt="" src="${esc(b.cover)}" onerror="this.remove()">`:'';
+  return`<button class="book" data-id="${esc(b.id)}"><div class="cover"><span class="lg">${esc(LSHORT(b.lang))}</span>${c}<span>${esc(b.title.slice(0,60))}</span></div><div class="t">${esc(b.title)}</div><div class="a">${esc(b.author)}</div></button>`;
+}
+const BOOKS=new Map();
+function remember(list){list.forEach(b=>BOOKS.set(b.id,b));return list}
+function chipsHTML(){
+  return`<div class="chips" id="langChips">${LANGS.map(([k,t])=>`<button class="chip ${V.lang===k?'on':''}" data-lang="${k}">${t}</button>`).join('')}</div>`+
+  (V.lang==='all'||V.lang==='en'?`<div class="chips" id="topChips">${TOPICS.map(([k,t])=>`<button class="chip ${V.topic===k?'on':''}" data-topic="${k}">${t}</button>`).join('')}</div>`:'');
+}
+const loading='<div class="spin"></div>';
+const errMsg='<div class="msg">😕 પુસ્તકો લોડ ન થયા. ઇન્ટરનેટ ચેક કરીને ફરી પ્રયત્ન કરો.</div>';
+
+async function fillRow(el,fn){
+  el.innerHTML=loading;
+  try{const r=await fn();el.innerHTML=r.items.length?remember(r.items).map(card).join(''):'<div class="msg">કંઈ મળ્યું નહીં</div>'}
+  catch(e){el.innerHTML=errMsg}
+}
+
+function renderHome(){
+  V.tab='home';setTab();
+  const isPlain=V.lang==='all'&&!V.topic;
+  main.innerHTML=chipsHTML()+(isPlain?`
+    <div class="note">📖 અહીં ફક્ત <b>કાયદેસર મફત</b> પુસ્તકો છે (Project Gutenberg, Internet Archive, Open Library). કોઈ પણ ટેક્સ્ટ પુસ્તક એપમાં જ ગુજરાતી / हिन्दी / English માં અનુવાદ કરીને વાંચો.</div>
+    ${continueHTML()}
+    <h2 class="sec"><span>🔥 દુનિયાના સૌથી પ્રખ્યાત પુસ્તકો</span><button data-go="en">બધા જુઓ →</button></h2><div class="row" id="rowEn"></div>
+    <h2 class="sec"><span>🪔 ગુજરાતી પુસ્તકો</span><button data-go="gu">બધા જુઓ →</button></h2><div class="row" id="rowGu"></div>
+    <h2 class="sec"><span>🕉 हिन्दी पुस्तकें</span><button data-go="hi">सभी देखें →</button></h2><div class="row" id="rowHi"></div>
+    <h2 class="sec"><span>🕵 જાસૂસી અને સાહસ</span><button data-gotopic="detective">બધા જુઓ →</button></h2><div class="row" id="rowDet"></div>
+    <h2 class="sec"><span>🧒 બાળકો માટે</span><button data-gotopic="children">બધા જુઓ →</button></h2><div class="row" id="rowKid"></div>`
+  :`<div id="grid" class="grid"></div><div id="gmore"></div>`);
+  if(isPlain){
+    fillRow($('#rowEn'),()=>gutSearch({lang:'en'}));
+    fillRow($('#rowGu'),()=>iaSearch({lang:'gu',rows:18}));
+    fillRow($('#rowHi'),()=>iaSearch({lang:'hi',rows:18}));
+    fillRow($('#rowDet'),()=>gutSearch({topic:'detective'}));
+    fillRow($('#rowKid'),()=>gutSearch({topic:'children'}));
+  }else listGrid(1);
+}
+function continueHTML(){
+  const ids=Object.keys(S.prog).filter(id=>S.saved[id]||S.prog[id].book).sort((a,b)=>S.prog[b].t-S.prog[a].t).slice(0,10);
+  if(!ids.length)return'';
+  const list=ids.map(id=>S.prog[id].book||S.saved[id]).filter(Boolean);remember(list);
+  return`<h2 class="sec"><span>📌 વાંચવાનું ચાલુ રાખો</span></h2><div class="row">${list.map(card).join('')}</div>`;
+}
+async function listGrid(page){
+  const g=$('#grid'),m=$('#gmore');if(!g)return;
+  m.innerHTML=loading;
+  try{
+    let r;
+    if(V.lang==='gu'||V.lang==='hi')r=await iaSearch({lang:V.lang,page});
+    else r=await gutSearch({lang:V.lang==='all'?'':V.lang,topic:V.topic,page});
+    g.insertAdjacentHTML('beforeend',remember(r.items).map(card).join(''));
+    m.innerHTML=(page===1?`<div class="msg" style="padding:6px">${r.total.toLocaleString('en-IN')} પુસ્તકો</div>`:'')+(r.more?`<button class="more" data-page="${page+1}">વધુ પુસ્તકો બતાવો</button>`:'');
+    if(page===1&&!r.items.length)g.innerHTML='<div class="msg">કંઈ મળ્યું નહીં</div>';
+  }catch(e){m.innerHTML=errMsg+`<button class="more" data-page="${page}">ફરી પ્રયત્ન</button>`}
+}
+
+async function renderSearch(q){
+  V.tab='search';V.q=q;setTab();
+  main.innerHTML=`<h2 class="sec"><span>🔎 “${esc(q)}”</span></h2><div id="sNote"></div>
+  <h2 class="sec"><span>📗 ગુજરાતી</span></h2><div class="row" id="sGu"></div>
+  <h2 class="sec"><span>📙 हिन्दी</span></h2><div class="row" id="sHi"></div>
+  <h2 class="sec"><span>📘 English અને બીજી ભાષા (અનુવાદ થઈ શકે)</span></h2><div class="grid" id="sEn"></div>
+  <h2 class="sec"><span>🏛 Open Library (કેટલાક મફત, કેટલાક ઉધાર)</span></h2><div class="row" id="sOl"></div>`;
+  let enQ=q;
+  if(hasIndic(q)){try{enQ=(await translate(q,'en')).trim();$('#sNote').innerHTML=`<div class="note">English માં શોધ્યું: <b>${esc(enQ)}</b></div>`}catch(e){}}
+  fillRow($('#sGu'),()=>iaSearch({q,lang:'gu',rows:20}));
+  fillRow($('#sHi'),()=>iaSearch({q,lang:'hi',rows:20}));
+  fillRow($('#sEn'),()=>gutSearch({q:enQ}));
+  fillRow($('#sOl'),async()=>({items:await olSearch(enQ)}));
+}
+
+function renderLib(){
+  V.tab='lib';setTab();
+  const list=Object.values(S.saved).sort((a,b)=>(b.t||0)-(a.t||0));remember(list);
+  main.innerHTML=`<h2 class="sec"><span>❤️ મારી લાઇબ્રેરી (${list.length})</span></h2>`+(list.length?`<div class="grid">${list.map(card).join('')}</div>`:'<div class="msg">હજી કોઈ પુસ્તક સાચવ્યું નથી. પુસ્તક ખોલીને ❤️ દબાવો.</div>')+continueHTML();
+}
+function setTab(){$('#tHome').classList.toggle('on',V.tab!=='lib');$('#tLib').classList.toggle('on',V.tab==='lib')}
+
+main.addEventListener('click',e=>{
+  const b=e.target.closest('.book');if(b){openBook(BOOKS.get(b.dataset.id));return}
+  const c=e.target.closest('[data-lang]');if(c){V.lang=c.dataset.lang;if(V.lang==='gu'||V.lang==='hi')V.topic='';renderHome();return}
+  const t=e.target.closest('[data-topic]');if(t){V.topic=t.dataset.topic;renderHome();return}
+  const g=e.target.closest('[data-go]');if(g){V.lang=g.dataset.go;V.topic='';renderHome();scrollTo(0,0);return}
+  const gt=e.target.closest('[data-gotopic]');if(gt){V.lang='all';V.topic=gt.dataset.gotopic;renderHome();scrollTo(0,0);return}
+  const m=e.target.closest('[data-page]');if(m){listGrid(+m.dataset.page)}
+});
+$('#sform').addEventListener('submit',e=>{e.preventDefault();const q=$('#q').value.trim();if(q){$('#q').blur();renderSearch(q)}else{V.lang='all';V.topic='';renderHome()}});
+$('#tHome').onclick=()=>{V.lang='all';V.topic='';$('#q').value='';renderHome()};
+$('#tLib').onclick=renderLib;
+
+/* ---------------- book sheet ---------------- */
+const wrap=$('#sheetWrap'),sheet=$('#sheet');
+wrap.addEventListener('click',e=>{if(e.target===wrap)closeSheet()});
+function closeSheet(){wrap.classList.add('hide')}
+let cur=null;
+function slim(b){const o={...b};delete o.subjects;o.t=Date.now();return o}
+async function openBook(b){
+  if(!b)return;cur=b;
+  const saved=!!S.saved[b.id];
+  const p=S.prog[b.id];
+  const canText=b.src==='g'||b.src==='a'||(b.src==='o'&&b.access==='public'&&b.ia);
+  sheet.innerHTML=`<button class="close" id="xClose" aria-label="Close">✕</button>
+  <div class="top"><div class="cover">${b.cover?`<img alt="" src="${esc(b.cover)}" onerror="this.remove()">`:''}<span>${esc(b.title.slice(0,50))}</span></div>
+  <div><h3>${esc(b.title)}</h3><div class="tr" id="trTitle"></div>
+  <div class="meta">✍ ${esc(b.author)}<br>🌐 ${esc(LN[b.lang]||b.lang||'—')}${b.year?' · '+esc(b.year):''}${b.downloads?`<br>⬇ ${b.downloads.toLocaleString('en-IN')} વખત ડાઉનલોડ`:''}<br>📦 ${b.src==='g'?'Project Gutenberg':b.src==='a'?'Internet Archive':'Open Library'}</div></div></div>
+  ${b.subjects&&b.subjects.length?`<div class="meta" style="margin-top:8px">🏷 ${esc(b.subjects.join(' · '))}</div>`:''}
+  ${sheetBody(b,p,canText)}
+  <div class="lbl">લાઇબ્રેરી</div><div class="btns"><button class="btn alt" id="bSave">${saved?'💔 લાઇબ્રેરીમાંથી કાઢો':'❤️ લાઇબ્રેરીમાં સાચવો'}</button><button class="btn alt" id="bShare">🔗 શેર</button></div>`;
+  wrap.classList.remove('hide');sheet.scrollTop=0;
+  $('#xClose').onclick=closeSheet;
+  $('#bSave').onclick=()=>{if(S.saved[b.id])delete S.saved[b.id];else S.saved[b.id]=slim(b);save();openBook(b);if(V.tab==='lib')renderLib()};
+  $('#bShare').onclick=()=>{const u=srcUrl(b);if(navigator.share)navigator.share({title:b.title,url:u}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(u);toast('લિંક કૉપી થઈ')}};
+  sheet.querySelectorAll('[data-read]').forEach(x=>x.onclick=()=>{closeSheet();openReader(b,x.dataset.read)});
+  const sc=sheet.querySelector('[data-scan]');if(sc)sc.onclick=()=>{closeSheet();openScan(b)};
+  if(b.lang!=='gu')translate(b.title,'gu').then(t=>{if(cur===b&&$('#trTitle'))$('#trTitle').textContent='ગુજરાતી: '+t}).catch(()=>{});
+  if(b.src==='a'||(b.src==='o'&&b.ia&&b.access==='public'))fillIaDownloads(b.ia,b);
+}
+function srcUrl(b){return b.src==='g'?`https://www.gutenberg.org/ebooks/${b.gid}`:b.src==='a'?`https://archive.org/details/${b.ia}`:`https://openlibrary.org${b.olkey}`}
+function sheetBody(b,p,canText){
+  const cont=p?`<div class="note">📌 તમે પાનું ${p.page+1} સુધી વાંચ્યું છે (${esc(LN[p.lang]||'મૂળ')}).</div>`:'';
+  const readBtns=`<div class="lbl">📖 એપમાં વાંચો – ભાષા પસંદ કરો</div><div class="btns">
+    <button class="btn" data-read="orig">મૂળ (${esc(LN[b.lang]||b.lang||'')})</button>
+    ${['gu','hi','en'].filter(l=>l!==b.lang).map(l=>`<button class="btn acc" data-read="${l}">${LN[l]} માં</button>`).join('')}</div>`;
+  if(b.src==='g'){
+    const f=b.formats||{};const epub=f['application/epub+zip'],txt=Object.keys(f).find(k=>k.startsWith('text/plain')),kin=f['application/x-mobipocket-ebook'];
+    return cont+readBtns+`<div class="lbl">⬇ ડાઉનલોડ</div><div class="btns">
+      <button class="btn alt" data-read="pdf">📄 PDF</button>
+      ${epub?`<a class="btn alt" href="${esc(epub)}" target="_blank" rel="noopener">EPUB</a>`:''}
+      ${kin?`<a class="btn alt" href="${esc(kin)}" target="_blank" rel="noopener">Kindle</a>`:''}
+      ${txt?`<a class="btn alt" href="${esc(f[txt])}" target="_blank" rel="noopener">TXT</a>`:''}</div>
+      <div class="meta" style="margin-top:6px">PDF બટન: પુસ્તક ખોલીને પસંદ કરેલી ભાષામાં “Save as PDF” થી સાચવો.</div>`;
+  }
+  if(b.src==='a'||(b.src==='o'&&b.access==='public'&&b.ia)){
+    return cont+`<div class="lbl">📖 એપમાં વાંચો</div><div class="btns"><button class="btn" data-scan="1">📖 અસલ પાનાં (સ્કેન)</button></div>`+
+      readBtns.replace('📖 એપમાં વાંચો – ભાષા પસંદ કરો','🔤 ટેક્સ્ટ મોડ + અનુવાદ (OCR, જૂનાં સ્કેનમાં ભૂલો હોઈ શકે)')+
+      `<div class="lbl">⬇ ડાઉનલોડ</div><div class="btns" id="iaDl"><span class="meta">લોડ થાય છે…</span></div>`;
+  }
+  // open library, not public
+  return`<div class="note">આ પુસ્તક કૉપીરાઇટવાળું છે, એટલે તેની મફત PDF આપી શકાય નહીં. Open Library પર મફત એકાઉન્ટ બનાવીને ${b.access==='borrowable'||b.access==='printdisabled'?'થોડા દિવસ માટે <b>ઉધાર</b> લઈ વાંચી શકો છો.':'તેની માહિતી જોઈ શકો છો.'}</div>
+    <div class="btns"><a class="btn" href="${esc(srcUrl(b))}" target="_blank" rel="noopener">🏛 Open Library પર ખોલો</a></div>`;
+}
+const META=new Map();
+async function iaMeta(id){
+  if(META.has(id))return META.get(id);
+  let m;try{m=await getJSON('https://archive.org/metadata/'+encodeURIComponent(id))}catch(e){m=null}
+  META.set(id,m);return m;
+}
+async function fillIaDownloads(id,b){
+  const m=await iaMeta(id);const el=$('#iaDl');if(!el||cur!==b)return;
+  const base='https://archive.org/download/'+encodeURIComponent(id)+'/';
+  if(!m||!m.files){el.innerHTML=`<a class="btn alt" href="${base}" target="_blank" rel="noopener">📂 ફાઇલો જુઓ</a>`;return}
+  const pick=re=>m.files.find(f=>re.test(f.name));
+  const pdf=m.files.find(f=>/\.pdf$/i.test(f.name)&&f.format!=='Additional Text PDF')||m.files.find(f=>/\.pdf$/i.test(f.name));
+  const epub=pick(/\.epub$/i),txt=pick(/_djvu\.txt$/i);
+  el.innerHTML=(pdf?`<a class="btn acc" href="${base+encodeURIComponent(pdf.name)}" target="_blank" rel="noopener" download>📄 PDF ડાઉનલોડ${pdf.size?` (${(pdf.size/1048576).toFixed(1)} MB)`:''}</a>`:'')+
+    (epub?`<a class="btn alt" href="${base+encodeURIComponent(epub.name)}" target="_blank" rel="noopener">EPUB</a>`:'')+
+    (txt?`<a class="btn alt" href="${base+encodeURIComponent(txt.name)}" target="_blank" rel="noopener">TXT</a>`:'')+
+    `<a class="btn alt" href="${base}" target="_blank" rel="noopener">📂 બધી ફાઇલો</a>`;
+}
+
+/* ---------------- reader ---------------- */
+const R={book:null,pages:[],page:0,lang:'orig',both:false,mode:'text'};
+const reader=$('#reader'),rtext=$('#rtext'),rframe=$('#rframe');
+function applyLook(){reader.className=S.theme;reader.style.setProperty('--fs',S.fs+'px')}
+$('#rFsm').onclick=()=>{S.fs=Math.max(14,S.fs-2);save();applyLook()};
+$('#rFlg').onclick=()=>{S.fs=Math.min(34,S.fs+2);save();applyLook()};
+$('#rTheme').onclick=()=>{S.theme=S.theme===''?'dark':S.theme==='dark'?'white':'';save();applyLook()};
+$('#rBack').onclick=closeReader;
+function closeReader(){reader.classList.add('hide');rframe.src='about:blank';document.body.style.overflow='';if(R.book&&V.tab==='home'&&V.lang==='all'&&!V.topic)renderHome()}
+document.addEventListener('keydown',e=>{
+  if(!reader.classList.contains('hide')){if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);else if(e.key==='Escape')closeReader()}
+  else if(e.key==='Escape')closeSheet();
+});
+$('#rPrev').onclick=()=>go(-1);$('#rNext').onclick=()=>go(1);
+$('#rSlider').oninput=e=>{R.page=+e.target.value-1;showPage()};
+$('#rBoth').onchange=e=>{R.both=e.target.checked;showPage()};
+$('#rTools').addEventListener('click',e=>{const l=e.target.closest('[data-l]');if(l){R.lang=l.dataset.l;markLang();showPage()}});
+$('#rPdf').onclick=()=>makePdf();
+let tx0=null;
+rtext.addEventListener('touchstart',e=>{tx0=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
+rtext.addEventListener('touchend',e=>{if(!tx0)return;const dx=e.changedTouches[0].clientX-tx0[0],dy=e.changedTouches[0].clientY-tx0[1];if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)go(dx<0?1:-1);tx0=null},{passive:true});
+function markLang(){document.querySelectorAll('#rTools [data-l]').forEach(b=>{const on=b.dataset.l===R.lang;b.style.background=on?'var(--acc)':'rgba(0,0,0,.12)';b.style.fontWeight=on?'800':'400'})}
+function go(d){const n=R.page+d;if(n<0||n>=R.pages.length)return;R.page=n;showPage();rtext.scrollTop=0}
+
+function openShell(b,mode){
+  R.book=b;R.mode=mode;$('#rTitle').textContent=b.title;applyLook();
+  reader.classList.remove('hide');document.body.style.overflow='hidden';
+  rtext.classList.toggle('hide',mode!=='text');rframe.classList.toggle('hide',mode==='text');
+  $('#rNav').classList.toggle('hide',mode!=='text');$('#rTools').classList.toggle('hide',mode!=='text');
+}
+function openScan(b){
+  openShell(b,'scan');rframe.src='https://archive.org/embed/'+encodeURIComponent(b.ia);
+  track(b,0,'orig');
+}
+async function fetchText(b){
+  if(b.src==='g'){
+    const f=b.formats||{};const urls=[];
+    // GitHub mirror of Project Gutenberg (sends CORS headers)
+    const slug=b.title.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    [b.gid+'.txt',b.gid+'-0.txt',b.gid+'-8.txt'].forEach(fn=>urls.push(`https://raw.githubusercontent.com/GITenberg/${slug}_${b.gid}/master/${fn}`));
+    Object.keys(f).filter(k=>k.startsWith('text/plain')).sort((a,c)=>(c.includes('utf-8')?1:0)-(a.includes('utf-8')?1:0)).forEach(k=>urls.push(f[k]));
+    urls.push(`https://www.gutenberg.org/cache/epub/${b.gid}/pg${b.gid}.txt`,`https://gutenberg.pglaf.org/cache/epub/${b.gid}/pg${b.gid}.txt`);
+    for(const u of urls){
+      try{const r=await fetch(u);if(r.ok){const t=await r.text();if(t.length>500)return cleanG(t)}}catch(e){}
+    }
+    // fallback: archive.org mirror of the Gutenberg text
+    try{
+      const d=await jsonp('https://archive.org/advancedsearch.php?'+new URLSearchParams({q:`collection:gutenberg AND title:(${b.title.replace(/[():"\\;]/g,' ').slice(0,80)})`,rows:1,output:'json','fl[]':'identifier'}));
+      const id=d.response.docs[0]&&d.response.docs[0].identifier;if(id)return await iaText(id);
+    }catch(e){}
+    return null;
+  }
+  return iaText(b.ia);
+}
+async function iaText(id){
+  const m=await iaMeta(id);if(!m||!m.files)return null;
+  const f=m.files.find(f=>/_djvu\.txt$/i.test(f.name))||m.files.find(f=>/\.txt$/i.test(f.name));if(!f)return null;
+  try{const r=await fetch('https://archive.org/download/'+encodeURIComponent(id)+'/'+encodeURIComponent(f.name));if(!r.ok)return null;return cleanG(await r.text())}catch(e){return null}
+}
+function cleanG(t){
+  t=t.replace(/\r/g,'');
+  const s=t.search(/\*\*\*\s*START OF (THE|THIS) PROJECT GUTENBERG[^\n]*\n/i);
+  if(s>=0)t=t.slice(t.indexOf('\n',s)+1);
+  const e=t.search(/\*\*\*\s*END OF (THE|THIS) PROJECT GUTENBERG/i);if(e>0)t=t.slice(0,e);
+  // join hard-wrapped lines inside paragraphs
+  return t.split(/\n\s*\n+/).map(p=>p.replace(/\s*\n\s*/g,' ').trim()).filter(Boolean).join('\n\n');
+}
+function paginate(text,size=2200){
+  const pages=[];let cur='';
+  for(const p of text.split('\n\n')){
+    if(cur&&cur.length+p.length>size){pages.push(cur);cur=p}else cur=cur?cur+'\n\n'+p:p;
+    while(cur.length>size*2){pages.push(cur.slice(0,size));cur=cur.slice(size)}
+  }
+  if(cur)pages.push(cur);return pages;
+}
+async function openReader(b,lang){
+  const wantPdf=lang==='pdf';if(wantPdf)lang='orig';
+  openShell(b,'text');R.pages=[];rtext.innerHTML=loading+'<div class="msg">પુસ્તક ખુલે છે…</div>';
+  const p=S.prog[b.id];
+  R.lang=lang||'orig';R.page=p&&p.page||0;markLang();$('#rBoth').checked=R.both;
+  const text=await fetchText(b);
+  if(R.book!==b)return;
+  if(!text){
+    if(b.src==='g'){
+      const html=`https://www.gutenberg.org/cache/epub/${b.gid}/pg${b.gid}-images.html`;
+      const tl=R.lang==='orig'?'gu':R.lang;
+      rtext.innerHTML=`<div class="msg">આ પુસ્તકનો ટેક્સ્ટ સીધો લોડ ન થયો.</div><div class="btns" style="justify-content:center">
+        <a class="btn" href="${esc(html)}" target="_blank" rel="noopener">📖 મૂળ પુસ્તક ખોલો</a>
+        <a class="btn acc" href="https://translate.google.com/translate?sl=auto&tl=${tl}&u=${encodeURIComponent(html)}" target="_blank" rel="noopener">🌐 ${LN[tl]} માં ખોલો (Google Translate)</a></div>`;
+    }else rtext.innerHTML=`<div class="msg">આ પુસ્તકનો ટેક્સ્ટ (OCR) ઉપલબ્ધ નથી. “અસલ પાનાં (સ્કેન)” થી વાંચો.</div><div class="btns" style="justify-content:center"><button class="btn" id="toScan">📖 અસલ પાનાં ખોલો</button></div>`,$('#toScan').onclick=()=>openScan(b);
+    return;
+  }
+  R.pages=paginate(text);if(R.page>=R.pages.length)R.page=0;
+  $('#rSlider').max=R.pages.length;
+  showPage();
+  if(wantPdf)makePdf();
+}
+let showN=0;
+async function showPage(){
+  const n=++showN,pg=R.page,src=R.pages[pg];if(src==null)return;
+  $('#rSlider').value=pg+1;$('#rPg').textContent=`${pg+1} / ${R.pages.length}`;
+  track(R.book,pg,R.lang);
+  const paras=t=>t.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('');
+  if(R.lang==='orig'||R.lang===R.book.lang){rtext.innerHTML=paras(src);return}
+  rtext.innerHTML=`<div class="msg">🌐 ${LN[R.lang]} માં અનુવાદ થાય છે…</div>`+`<div style="opacity:.35">${paras(src)}</div>`;
+  try{
+    const t=await translate(src,R.lang,R.book.lang==='en'?'en':'auto');
+    if(n!==showN)return;
+    if(R.both){const a=t.split('\n\n'),o=src.split('\n\n');rtext.innerHTML=a.map((p,i)=>`<p>${esc(p)}</p>`+(o[i]?`<p class="orig">${esc(o[i])}</p>`:'')).join('')}
+    else rtext.innerHTML=paras(t);
+    if(R.pages[pg+1])translate(R.pages[pg+1],R.lang,R.book.lang==='en'?'en':'auto').catch(()=>{});
+  }catch(e){if(n===showN)rtext.innerHTML=`<div class="note">અનુવાદ સેવા અત્યારે મળતી નથી. થોડી વાર પછી ફરી પ્રયત્ન કરો. (મૂળ લખાણ નીચે છે)</div>`+paras(src)}
+}
+function track(b,page,lang){S.prog[b.id]={page,lang,t:Date.now(),book:slim(b)};
+  const ks=Object.keys(S.prog);if(ks.length>40){ks.sort((a,c)=>S.prog[a].t-S.prog[c].t).slice(0,ks.length-40).forEach(k=>delete S.prog[k])}
+  if(S.saved[b.id])S.saved[b.id].t=Date.now();save()}
+
+/* ---------------- PDF via print ---------------- */
+let pdfCancel=false;
+async function makePdf(){
+  if(!R.pages.length)return;
+  const lang=R.lang==='orig'||R.lang===R.book.lang?null:R.lang;
+  let out=R.pages;
+  if(lang){
+    const est=Math.ceil(R.pages.length/8);
+    if(!confirmBox(`આખું પુસ્તક ${LN[lang]} માં અનુવાદ કરીને PDF બનાવશું. ${R.pages.length} પાનાં, આશરે ${est} મિનિટ લાગી શકે.`))return;
+    const pv=document.createElement('div');pv.className='prog';pv.innerHTML=`<div><b>🌐 અનુવાદ થાય છે…</b><div class="bar"><i id="pbar"></i></div><div id="ptxt" class="meta"></div><button class="btn alt" id="pcancel" style="margin-top:10px">રદ કરો</button></div>`;
+    document.body.appendChild(pv);pdfCancel=false;$('#pcancel').onclick=()=>{pdfCancel=true};
+    out=[];
+    for(let i=0;i<R.pages.length;i++){
+      if(pdfCancel){pv.remove();toast('PDF રદ કર્યું');return}
+      try{out.push(await translate(R.pages[i],lang,R.book.lang==='en'?'en':'auto'))}catch(e){out.push(R.pages[i])}
+      $('#pbar').style.width=((i+1)/R.pages.length*100)+'%';$('#ptxt').textContent=`${i+1} / ${R.pages.length}`;
+    }
+    pv.remove();
+  }
+  const pr=$('#print');
+  pr.innerHTML=`<h1>${esc(R.book.title)}</h1><p style="text-align:center">${esc(R.book.author)}</p><p style="text-align:center;font-size:10pt">પુસ્તક ઘર · ${esc(srcUrl(R.book))}${lang?' · '+LN[lang]+' મશીન અનુવાદ':''}</p>`+
+    `<div class="pb">`+out.map(t=>t.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')).join('')+`</div>`;
+  toast('Print ખુલશે → “Save as PDF” પસંદ કરો',3500);
+  setTimeout(()=>{window.print()},400);
+}
+function confirmBox(t){return window.confirm(t)}
+window.addEventListener('afterprint',()=>{$('#print').innerHTML=''});
+
+renderHome();
+window.__pg={S,V,R,BOOKS,renderHome,renderSearch,renderLib,openBook,openReader,translate,paginate,cleanG};
+})();
+</script>
+</body>
+</html>
