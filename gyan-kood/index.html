@@ -181,7 +181,14 @@ const SOLID=new Set(['#','b','?','P','u','A','a','G','S']);
 const SKEY='gyanKood';
 let save={stars:{},mute:false};
 try{Object.assign(save,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
-function persist(){try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}}
+function persist(){const v=JSON.stringify(save);try{localStorage.setItem(SKEY,v)}catch(e){}try{if(CG&&CG.data)CG.data.setItem(SKEY,v)}catch(e){}}
+/* ---------- CrazyGames SDK (only when embedded in a page) ---------- */
+let CG=null,cgOn=false;
+function cgPlay(on){if(!CG||on===cgOn)return;cgOn=on;try{on?CG.game.gameplayStart():CG.game.gameplayStop()}catch(e){}}
+if(window.top!==window){const sc=document.createElement('script');sc.src='https://sdk.crazygames.com/crazygames-sdk-v3.js';
+ sc.onload=async()=>{try{const S=window.CrazyGames.SDK;await S.init();if(S.environment==='disabled')return;CG=S;
+  try{const v=S.data.getItem(SKEY);if(v){Object.assign(save,JSON.parse(v));if(!G)renderHome()}}catch(e){}
+  if(G&&G.state==='play'&&!paused)cgPlay(true)}catch(e){}};document.head.appendChild(sc)}
 
 /* ---------- sound ---------- */
 let AC=null;
@@ -249,13 +256,13 @@ function buildLevel(w,l){
 /* ---------- game state ---------- */
 const K={left:false,right:false,jump:false,fire:false};
 function newPlayer(x,y){return{x,y,w:22,h:26,vx:0,vy:0,on:false,face:1,power:0,o2:false,dbl:false,inv:0,coy:0,jb:0,anim:0,spring:0,cool:0}}
-function startLevel(w,l){
+function startLevel(w,l){paused=false;
  const L=buildLevel(w,l);
  G=Object.assign(L,{items:[],shots:[],parts:[],texts:[],bumps:{},wrong:{},stars:0,lives:3,cp:2,camX:0,state:'play',time:0,toast:null,bag:[],dieT:0,springT:{},deaths:0});
  G.p=newPlayer(2*T,12*T-26);
  showScreen(null);$('#ctrl').classList.remove('hide');$('#pauseBtn').classList.remove('hide');
  toast(`${L.world.icon} ${L.world.en} ${l+1}`,w===3?'H + H + O = 💧  ·  O + O = 🪽':w===2?'Purple zones = low gravity, jump high!':'◀ ▶ move · ⤒ jump · land on enemies to beat them',150);
- updFireBtn();
+ updFireBtn();cgPlay(true);
 }
 function toast(a,b,t){G.toast={a,b,t:t||110}}
 function ftext(x,y,txt,col){G.texts.push({x,y,txt,col:col||'#fff',life:50})}
@@ -300,10 +307,10 @@ function hurt(){const p=G.p;if(p.inv>0||G.state!=='play')return;
  if(p.power>0){setPower(p.power-1);p.o2=false;p.inv=100;snd('hurt');toast('Ouch!','You lost your power',70)}else loseLife()}
 function loseLife(){if(G.state!=='play')return;const p=G.p;G.lives--;G.deaths++;snd('die');G.state='dying';G.dieT=70;p.vy=-9;p.power=0;p.h=26;p.o2=false;G.bag=[];updFireBtn()}
 function respawn(){
- if(G.lives<=0){G.state='over';setTimeout(()=>{showScreen('over');hideCtrl()},300);return}
+ if(G.lives<=0){G.state='over';cgPlay(false);setTimeout(()=>{showScreen('over');hideCtrl()},300);return}
  const x=G.cp*T;G.p=newPlayer(x,12*T-26);G.p.inv=100;G.state='play';G.shots=[];
 }
-function win(){G.state='win';snd('win');const p=G.p;
+function win(){G.state='win';cgPlay(false);snd('win');const p=G.p;
  let s=1;if(G.stars>=Math.ceil(G.total*.7))s++;if(G.gates.every(g=>g.first))s++;
  const key=G.w+'-'+G.l;save.stars[key]=Math.max(save.stars[key]||0,s);persist();
  const f=G.world.facts[G.l];
@@ -530,7 +537,7 @@ function loop(ts){requestAnimationFrame(loop);if(!G||paused){last=ts;return}
 requestAnimationFrame(loop);
 
 /* ---------- input ---------- */
-addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key;if(k==='ArrowLeft'||k==='a')K.left=true;else if(k==='ArrowRight'||k==='d')K.right=true;
+addEventListener('keydown',e=>{const k=e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(k))e.preventDefault();if(e.repeat)return;if(k==='ArrowLeft'||k==='a')K.left=true;else if(k==='ArrowRight'||k==='d')K.right=true;
  else if(k===' '||k==='ArrowUp'||k==='w'||k==='z'){K.jump=true;if(G)G.p.jb=7;e.preventDefault()}else if(k==='x'||k==='Shift'||k==='f')K.fire=true;else if(k==='Escape'||k==='p')togglePause()});
 addEventListener('keyup',e=>{const k=e.key;if(k==='ArrowLeft'||k==='a')K.left=false;else if(k==='ArrowRight'||k==='d')K.right=false;else if(k===' '||k==='ArrowUp'||k==='w'||k==='z')K.jump=false;else if(k==='x'||k==='Shift'||k==='f')K.fire=false});
 const pad=$('#pad'),padPtr=new Map();
@@ -547,8 +554,8 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 const SCR=['home','howto','pause','win','over'];
 function showScreen(id){SCR.forEach(s=>$('#'+s).classList.toggle('hide',s!==id))}
 function hideCtrl(){$('#ctrl').classList.add('hide');$('#pauseBtn').classList.add('hide');K.left=K.right=K.jump=K.fire=false}
-function goHome(){paused=false;G=null;hideCtrl();renderHome();showScreen('home');ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#1d2b64';ctx.fillRect(0,0,cv.width,cv.height)}
-function togglePause(){if(!G||G.state!=='play')return;paused=!paused;showScreen(paused?'pause':null);if(paused)K.left=K.right=K.jump=K.fire=false}
+function goHome(){paused=false;cgPlay(false);G=null;hideCtrl();renderHome();showScreen('home');ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#1d2b64';ctx.fillRect(0,0,cv.width,cv.height)}
+function togglePause(){if(!G||G.state!=='play')return;paused=!paused;cgPlay(!paused);showScreen(paused?'pause':null);if(paused)K.left=K.right=K.jump=K.fire=false}
 const unlocked=(w,l)=>l===0||(save.stars[w+'-0']||0)>0;
 function renderHome(){const el=$('#worlds');el.innerHTML='';const cols=['#ffe08a','#9be7a6','#a9b4ff','#8fe3dc'];
  WORLDS.forEach((wd,w)=>{const d=document.createElement('div');d.className='wc';d.style.background=cols[w];
