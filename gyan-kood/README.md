@@ -1,4 +1,4 @@
-# Gyan Kood (જ્ઞાન કૂદ)
+# Gyan Kood
 
 A science jump-and-run phone game with four worlds: Maths Town, Bio Jungle, Physics Planet and Chemistry Lab.
 

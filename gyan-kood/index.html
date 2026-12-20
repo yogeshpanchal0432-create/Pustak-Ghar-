@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="gu">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -76,50 +76,50 @@ body.land .ab.j{width:80px;height:80px}
 
 <div id="home" class="scr">
   <div class="top"><button class="icon" id="muteBtn" aria-label="Sound">🔊</button><button class="icon" id="howBtn" aria-label="How to play">❓</button></div>
-  <div class="title">જ્ઞાન કૂદ<span>GYAN KOOD · SCIENCE JUMP</span></div>
+  <div class="title">Gyan Kood<span>SCIENCE JUMP</span></div>
   <canvas id="heroPic" width="240" height="192" style="position:static"></canvas>
-  <div class="tag">જ્ઞાનુ સાથે દોડો, કૂદો અને સાચા જવાબથી દરવાજા ખોલો!<br><small>Run, jump and open gates with the right answer. No science needed!</small></div>
+  <div class="tag">Run and jump with Gyanu, and open gates with the right answer!<br><small>No science knowledge needed.</small></div>
   <div class="worlds" id="worlds"></div>
-  <button class="big y" id="howBtn2">❓ કેવી રીતે રમવું? · How to play</button>
-  <div class="rot">📱 ફોન આડો રાખીને રમવાની વધુ મજા · Landscape is best</div>
+  <button class="big y" id="howBtn2">❓ How to play</button>
+  <div class="rot">📱 Turn your phone sideways for the best view</div>
 </div>
 
 <div id="howto" class="scr hide">
   <div class="how">
-    <h2>કેવી રીતે રમવું?</h2>
-    <div><i>◀ ▶</i><span>ડાબે-જમણે ચાલો<small>Move left and right</small></span></div>
-    <div><i>⤒</i><span>કૂદો. લાંબુ દબાવો = ઊંચો કૂદકો. દુશ્મન પર કૂદીને હરાવો!<small>Jump (hold for higher). Land on enemies to beat them.</small></span></div>
-    <div><i>❓</i><span>પીળા બોક્સને નીચેથી માથું મારો: ⭐ તારા અને શક્તિ મળશે<small>Bump yellow boxes from below for stars and power-ups</small></span></div>
-    <div><i>🚪</i><span>દરવાજો બંધ? ઉપર પ્રશ્ન વાંચો અને સાચા જવાબવાળા બોક્સને માથું મારો<small>Gate closed? Read the question, bump the box with the right answer</small></span></div>
-    <div><i>✦</i><span>બીજી શક્તિ મળે ત્યારે ✦ થી ફેંકો<small>With the second power-up, throw with ✦</small></span></div>
-    <div><i>⚛️</i><span>ભૌતિક ગ્રહ: જાંબલી પટ્ટામાં ઓછું ગુરુત્વ, ઊંચો કૂદકો! સ્પ્રિંગ પર ઉછળો<small>Physics: purple zones = low gravity. Springs bounce you high.</small></span></div>
-    <div><i>🧪</i><span>રસાયણ લેબ: H + H + O = 💧 પાણી શક્તિ (આગ ઓલવો). O + O = 🪽 હવામાં બીજો કૂદકો<small>Chemistry: H+H+O makes water to put out fire. O+O gives a double jump.</small></span></div>
-    <div><i>🙂</i><span>વિજ્ઞાન ન આવડે તો પણ ચાલશે, સવાલો રોજબરોજના છે!<small>Questions are about everyday things. Anyone can play.</small></span></div>
+    <h2>How to play</h2>
+    <div><i>◀ ▶</i><span>Move left and right</span></div>
+    <div><i>⤒</i><span>Jump (hold for higher). Land on enemies to beat them.</span></div>
+    <div><i>❓</i><span>Bump yellow boxes from below for stars and power-ups</span></div>
+    <div><i>🚪</i><span>Gate closed? Read the question, bump the box with the right answer</span></div>
+    <div><i>✦</i><span>With the second power-up, throw with ✦</span></div>
+    <div><i>⚛️</i><span>Physics: purple zones = low gravity. Springs bounce you high.</span></div>
+    <div><i>🧪</i><span>Chemistry: H+H+O makes water to put out fire. O+O gives a double jump.</span></div>
+    <div><i>🙂</i><span>Questions are about everyday things. Anyone can play.</span></div>
   </div>
-  <button class="big" id="howClose">સમજાઈ ગયું! · Got it</button>
+  <button class="big" id="howClose">Got it!</button>
 </div>
 
 <div id="pause" class="scr dim hide">
-  <div class="card"><h2>⏸ થોભો</h2><p>Paused</p>
-    <button class="big g" id="resume">▶ ચાલુ રાખો · Resume</button>
-    <button class="big y" id="restart">↻ ફરીથી · Restart</button>
-    <button class="big" id="toHome1">🏠 ઘર · Home</button>
+  <div class="card"><h2>⏸ Paused</h2>
+    <button class="big g" id="resume">▶ Resume</button>
+    <button class="big y" id="restart">↻ Restart</button>
+    <button class="big" id="toHome1">🏠 Home</button>
   </div>
 </div>
 
 <div id="win" class="scr dim hide">
-  <div class="card"><h2 id="winT">શાબાશ! 🎉</h2><div class="stars" id="winS">★★★</div><p id="winInfo"></p>
+  <div class="card"><h2 id="winT">Well done! 🎉</h2><div class="stars" id="winS">★★★</div><p id="winInfo"></p>
     <div class="fact" id="winFact"></div>
-    <button class="big g" id="next">આગળ ▶ · Next</button>
-    <button class="big y" id="again">↻ ફરીથી · Replay</button>
-    <button class="big" id="toHome2">🏠 ઘર · Home</button>
+    <button class="big g" id="next">Next ▶</button>
+    <button class="big y" id="again">↻ Replay</button>
+    <button class="big" id="toHome2">🏠 Home</button>
   </div>
 </div>
 
 <div id="over" class="scr dim hide">
-  <div class="card"><h2>અરે! 😵</h2><p>જીવ પૂરા થયા · Out of lives</p><p style="opacity:.7">ફરી પ્રયત્ન કરો, તમે કરી શકશો!</p>
-    <button class="big g" id="retry">↻ ફરી રમો · Try again</button>
-    <button class="big" id="toHome3">🏠 ઘર · Home</button>
+  <div class="card"><h2>Oops! 😵</h2><p>Out of lives</p><p style="opacity:.7">Try again, you can do it!</p>
+    <button class="big g" id="retry">↻ Try again</button>
+    <button class="big" id="toHome3">🏠 Home</button>
   </div>
 </div>
 
@@ -133,20 +133,20 @@ let DPR=1,W=0,H=0,scale=1,offY=0,viewW=0,viewH=0,portrait=false,camY=0;
 /* ---------- worlds ---------- */
 const WORLDS=[
  {gu:'ગણિત નગર',en:'Maths Town',icon:'🔢',bg:'#fffdf5',ground:'#3d6fd8',top:'#8fd14f',brick:'#e39b4b',enemy:'#e5484d',fly:'➗',haz:'#e5484d',shot:'#2f6fe4',power:'#2f6fe4',grow:'📘',gun:'✏️',goal:'🏆',hud:'#1d2140',
-  growName:'📘 પુસ્તક: મોટા થયા!',gunName:'✏️ પેન્સિલ શક્તિ: ✦ થી ➕ ફેંકો',
+  growName:'📘 Book power: you grew big!',gunName:'✏️ Pencil power: press ✦ to throw ➕',
   facts:[['શૂન્ય (0) ની શોધ ભારતમાં થઈ હતી!','Zero (0) was invented in India.'],['π (પાઈ) = 3.14159… તેના આંકડા ક્યારેય પૂરા થતા નથી!','The digits of pi never end.']]},
  {gu:'જીવ જંગલ',en:'Bio Jungle',icon:'🌱',bg:'#cdf3d2',ground:'#7a4b2a',top:'#3fae4a',brick:'#a0662f',enemy:'#55b83a',fly:'🦟',haz:'#2e7d32',shot:'#7fd8ff',power:'#36c6c6',grow:'🍎',gun:'🧼',goal:'🌳',hud:'#173b1c',
-  growName:'🍎 સફરજન: તાકાત વધી!',gunName:'🧼 સાબુ શક્તિ: ✦ થી પરપોટા ફેંકો, જીવાણુ ભગાવો',
+  growName:'🍎 Apple power: you grew strong!',gunName:'🧼 Soap power: press ✦ to throw bubbles at germs',
   facts:[['આપણા શરીરમાં 206 હાડકાં છે!','Your body has 206 bones.'],['સાબુથી 20 સેકન્ડ હાથ ધોવાથી જીવાણુ નીકળી જાય.','Washing hands with soap for 20 seconds removes germs.']],
   qs:[['છોડને ઉગવા શું જોઈએ?','What do plants need to grow?',['💧','🍫','📱']],['કોણ આપણને ઓક્સિજન આપે?','Who gives us oxygen?',['🌳','🚗','🪨']],['કયું પ્રાણી ઈંડા મૂકે?','Which animal lays eggs?',['🐔','🐄','🐕']],['જમતા પહેલાં હાથ શેનાથી ધોવા?','Wash hands before eating with…',['🧼','🍯','🖍️']],['આપણે શેનાથી સાંભળીએ?','We hear with our…',['👂','👃','🦶']],['મધ કોણ બનાવે?','Who makes honey?',['🐝','🐟','🐘']],['કયું પ્રાણી પાણીમાં રહે?','Which animal lives in water?',['🐟','🐈','🐓']]]},
  {gu:'ભૌતિક ગ્રહ',en:'Physics Planet',icon:'⚛️',bg:'#0b1440',ground:'#6b6f86',top:'#b9bdd6',brick:'#5e6a9e',enemy:'#ffc93c',fly:'☄️',haz:'#4fd1ff',shot:'#fff27a',power:'#ffb020',grow:'🔋',gun:'💡',goal:'🚀',hud:'#ffffff',
-  growName:'🔋 બેટરી: ઊર્જા ભરાઈ!',gunName:'💡 પ્રકાશ શક્તિ: ✦ થી કિરણ ફેંકો',
+  growName:'🔋 Battery power: full of energy!',gunName:'💡 Light power: press ✦ to shoot a light beam',
   facts:[['પ્રકાશ 1 સેકન્ડમાં પૃથ્વીના 7.5 ચક્કર લગાવી શકે!','Light can go around Earth 7.5 times in one second.'],['ચંદ્ર પર તમારું વજન 6 ગણું ઓછું લાગે!','On the Moon you would weigh 6 times less.']],
   qs:[['ઉપર ફેંકેલો દડો પાછો ક્યાં આવે?','A ball thrown up comes back…',['⬇️','⬆️','➡️']],['ચુંબક શેને ખેંચે?','A magnet pulls…',['🔩','🪵','🧻']],['સૌથી ઝડપી શું?','What is the fastest?',['💡','🚂','🐢']],['પડછાયો બનાવવા શું જોઈએ?','To make a shadow you need…',['🔦','🧊','🎵']],['ઘંટડી શું બનાવે?','A bell makes…',['🔊','💡','❄️']],['પૃથ્વી કોની આસપાસ ફરે?','Earth goes around the…',['☀️','🌙','🪐']],['ઠંડીમાં ગરમ રહેવા શું પહેરો?','To stay warm in winter wear…',['🧥','🩳','🕶️']]]},
  {gu:'રસાયણ લેબ',en:'Chemistry Lab',icon:'🧪',bg:'#e9f6f4',ground:'#37474f',top:'#5fc4b8',brick:'#8d6e63',enemy:'#a64fe5',fly:'💨',haz:'#7ee34f',shot:'#2aa7ff',power:'#2aa7ff',grow:'🧪',gun:'💧',goal:'⚗️',hud:'#1d2140',
-  growName:'🧪 દવા: મોટા થયા!',gunName:'💧 પાણી શક્તિ: ✦ થી પાણી ફેંકો, આગ ઓલવો',
+  growName:'🧪 Potion power: you grew big!',gunName:'💧 Water power: press ✦ to spray water on fire',
   facts:[['પાણી = 2 હાઇડ્રોજન + 1 ઓક્સિજન (H₂O)','Water is 2 hydrogen + 1 oxygen.'],['હીરો અને પેન્સિલની અણી, બંને કાર્બનના બનેલા છે!','A diamond and pencil lead are both made of carbon.']],
-  qs:[['પાણી એટલે…','Water is…',['H₂O','CO₂','O₂']],['આગ ઓલવવા શું વાપરો?','Put out a fire with…',['💧','⛽','📄']],['બરફ ગરમ થાય તો શું બને?','Heated ice becomes…',['💧','🪨','🔥']],['લીંબુ સ્વાદમાં કેવું?','A lemon tastes…',['ખાટું','મીઠું','તીખું']],['આપણે શ્વાસમાં શું લઈએ?','We breathe in…',['O₂','CO₂','H₂']],['મીઠું (નમક) એટલે…','Table salt is…',['NaCl','H₂O','O₂']],['દૂધમાંથી શું બને?','What is made from milk?',['🧀','🍞','🍫']]]}
+  qs:[['પાણી એટલે…','Water is…',['H₂O','CO₂','O₂']],['આગ ઓલવવા શું વાપરો?','Put out a fire with…',['💧','⛽','📄']],['બરફ ગરમ થાય તો શું બને?','Heated ice becomes…',['💧','🪨','🔥']],['લીંબુ સ્વાદમાં કેવું?','A lemon tastes…',['Sour','Sweet','Spicy']],['આપણે શ્વાસમાં શું લઈએ?','We breathe in…',['O₂','CO₂','H₂']],['મીઠું (નમક) એટલે…','Table salt is…',['NaCl','H₂O','O₂']],['દૂધમાંથી શું બને?','What is made from milk?',['🧀','🍞','🍫']]]}
 ];
 
 /* ---------- chunks (rows 6..13) ---------- */
@@ -217,7 +217,7 @@ function buildLevel(w,l){
   if(name==='lowgrav')for(let c=0;c<wd;c++)low.add(x0+c);return x0};
  const putGate=(q)=>{const x0=grid[0].length;for(let rr2=0;rr2<ROWS;rr2++)for(let c=0;c<15;c++)grid[rr2].push(rr2>=12?'#':'.');
   const opts=q[2].map((t,i)=>({t,ok:i===0}));shuffle(opts,r);
-  const g={col:x0+13,q:q[0],en:q[1],opts,correct:opts.findIndex(o=>o.ok),open:false,first:true,x0};
+  const g={col:x0+13,q:w===0?q[0]:q[1],en:q[1],opts,correct:opts.findIndex(o=>o.ok),open:false,first:true,x0};
   [2,6,10].forEach((c,i)=>{grid[9][x0+c]='A';grid[9][x0+c+1]='A';ansMap[x0+c]={g,i};ansMap[x0+c+1]={g,i}});
   for(let rr2=0;rr2<12;rr2++)grid[rr2][g.col]='G';gates.push(g)};
  const n=l===0?10:13,gatePos=l===0?[4,8]:[3,7,11];
@@ -254,7 +254,7 @@ function startLevel(w,l){
  G=Object.assign(L,{items:[],shots:[],parts:[],texts:[],bumps:{},wrong:{},stars:0,lives:3,cp:2,camX:0,state:'play',time:0,toast:null,bag:[],dieT:0,springT:{},deaths:0});
  G.p=newPlayer(2*T,12*T-26);
  showScreen(null);$('#ctrl').classList.remove('hide');$('#pauseBtn').classList.remove('hide');
- toast(`${L.world.icon} ${L.world.gu} ${l+1}`,w===3?'H + H + O = 💧  ·  O + O = 🪽':w===2?'જાંબલી પટ્ટો = ઓછું ગુરુત્વ · Purple = low gravity':'◀ ▶ ચાલો · ⤒ કૂદો · Jump on enemies!',150);
+ toast(`${L.world.icon} ${L.world.en} ${l+1}`,w===3?'H + H + O = 💧  ·  O + O = 🪽':w===2?'Purple zones = low gravity, jump high!':'◀ ▶ move · ⤒ jump · land on enemies to beat them',150);
  updFireBtn();
 }
 function toast(a,b,t){G.toast={a,b,t:t||110}}
@@ -291,13 +291,13 @@ function answer(c){
  const m=G.ansMap[c];if(!m)return;const g=m.g;G.bumps['9,'+c]=8;if(g.open)return;
  if(m.i===g.correct){g.open=true;for(let r=0;r<12;r++)G.grid[r][g.col]='.';
   for(let i=0;i<3;i++){const x=g.x0+2+i*4;G.grid[9][x]='a';G.grid[9][x+1]='a'}
-  G.stars+=5;G.cp=g.col+1;snd('good');toast('✅ સાચું! શાબાશ!','Correct! Gate open · ⭐+5',100);
+  G.stars+=5;G.cp=g.col+1;snd('good');toast('✅ Correct! Well done!','The gate is open · ⭐+5',100);
   for(let r=0;r<12;r++)burst(g.col*T+16,r*T+16,'#b9a8ff',3,3);ftext(c*T+32,9*T-14,'⭐+5','#ffd23f')}
- else{g.first=false;G.wrong[c]=40;const o=c+(G.ansMap[c-1]&&G.ansMap[c-1].i===m.i?-1:1);G.wrong[o]=40;snd('bad');toast('❌ ફરી વિચારો!','Not that one, try another box',90)}
+ else{g.first=false;G.wrong[c]=40;const o=c+(G.ansMap[c-1]&&G.ansMap[c-1].i===m.i?-1:1);G.wrong[o]=40;snd('bad');toast('❌ Think again!','Not that one, try another box',90)}
 }
 function killEnemy(e,byShot){if(e.dead)return;e.dead=1;e.vy=-5;snd('stomp');G.stars++;ftext(e.x+13,e.y,'⭐+1','#ffd23f');burst(e.x+13,e.y+13,G.world.enemy,10)}
 function hurt(){const p=G.p;if(p.inv>0||G.state!=='play')return;
- if(p.power>0){setPower(p.power-1);p.o2=false;p.inv=100;snd('hurt');toast('ઓહ! શક્તિ ગઈ','Ouch! Power lost',70)}else loseLife()}
+ if(p.power>0){setPower(p.power-1);p.o2=false;p.inv=100;snd('hurt');toast('Ouch!','You lost your power',70)}else loseLife()}
 function loseLife(){if(G.state!=='play')return;const p=G.p;G.lives--;G.deaths++;snd('die');G.state='dying';G.dieT=70;p.vy=-9;p.power=0;p.h=26;p.o2=false;G.bag=[];updFireBtn()}
 function respawn(){
  if(G.lives<=0){G.state='over';setTimeout(()=>{showScreen('over');hideCtrl()},300);return}
@@ -308,9 +308,9 @@ function win(){G.state='win';snd('win');const p=G.p;
  const key=G.w+'-'+G.l;save.stars[key]=Math.max(save.stars[key]||0,s);persist();
  const f=G.world.facts[G.l];
  setTimeout(()=>{$('#winS').textContent='★'.repeat(s)+'☆'.repeat(3-s);
-  $('#winInfo').textContent=`⭐ ${G.stars} તારા · ${G.gates.filter(g=>g.first).length}/${G.gates.length} સાચા પહેલી વારમાં`;
-  $('#winFact').innerHTML=`<b>💡 જાણો છો? · Did you know?</b>${f[0]}<br><small style="opacity:.7">${f[1]}</small>`;
-  const last=G.w===3&&G.l===1;$('#next').textContent=last?'🏆 બધું પૂરું! · All done':'આગળ ▶ · Next';
+  $('#winInfo').textContent=`⭐ ${G.stars} stars · ${G.gates.filter(g=>g.first).length}/${G.gates.length} answers right first time`;
+  $('#winFact').innerHTML=`<b>💡 Did you know?</b>${f[1]}`;
+  const last=G.w===3&&G.l===1;$('#next').textContent=last?'🏆 All done!':'Next ▶';
   showScreen('win');hideCtrl()},1100);
 }
 
@@ -385,8 +385,8 @@ function step(){
 }
 function checkRecipe(){
  const h=G.bag.filter(x=>x==='H').length,o=G.bag.filter(x=>x==='O').length;
- if(h>=2&&o>=1){G.bag=[];setPower(2);snd('power');toast('💧 H₂O બન્યું! પાણી શક્તિ','You made WATER! Press ✦ to spray and put out fire',150);burst(G.p.x+11,G.p.y,'#2aa7ff',20,3)}
- else if(o>=2&&h===0){G.bag=[];G.p.o2=true;snd('power');toast('🪽 O₂ બન્યું! હવામાં બીજો કૂદકો','You made OXYGEN! Jump again in the air',150);burst(G.p.x+11,G.p.y,'#cfefff',20,3)}
+ if(h>=2&&o>=1){G.bag=[];setPower(2);snd('power');toast('💧 You made H₂O (water)!','Press ✦ to spray water and put out fire',150);burst(G.p.x+11,G.p.y,'#2aa7ff',20,3)}
+ else if(o>=2&&h===0){G.bag=[];G.p.o2=true;snd('power');toast('🪽 You made O₂ (oxygen)!','Now you can jump again in mid-air',150);burst(G.p.x+11,G.p.y,'#cfefff',20,3)}
  else if(G.bag.length>3)G.bag.shift();
 }
 function updParts(){for(const q of G.parts){q.x+=q.vx;q.y+=q.vy;q.vy+=.15;q.life--}G.parts=G.parts.filter(q=>q.life>0);
@@ -419,7 +419,7 @@ function drawTiles(){
  const c0=Math.max(0,Math.floor(G.camX/T)-1),c1=Math.min(G.cols-1,Math.ceil((G.camX+viewW)/T)+1);const wd=G.world,t=G.time;
  // low gravity
  if(G.low.size){ctx.fillStyle='rgba(170,110,255,.18)';for(let c=c0;c<=c1;c++)if(G.low.has(c))ctx.fillRect(c*T,0,T,ROWS*T);
-  ctx.fillStyle='rgba(220,200,255,.7)';ctx.font='bold 16px system-ui';ctx.textAlign='center';for(let c=c0;c<=c1;c++)if(G.low.has(c)&&!G.low.has(c-1)){const x=c*T+96;ctx.fillText('⬆ ઓછું ગુરુત્વ',x,150);ctx.fillText('Low gravity',x,170)}
+  ctx.fillStyle='rgba(220,200,255,.7)';ctx.font='bold 16px system-ui';ctx.textAlign='center';for(let c=c0;c<=c1;c++)if(G.low.has(c)&&!G.low.has(c-1)){const x=c*T+96;ctx.fillText('⬆ Low gravity',x,150);ctx.fillText('jump high!',x,170)}
   for(let c=c0;c<=c1;c++)if(G.low.has(c)&&c%2===0){const y=(ROWS*T)-((t*1.2+c*37)%(ROWS*T));ctx.beginPath();ctx.arc(c*T+16,y,3,0,7);ctx.fill()}}
  for(let r=0;r<ROWS;r++)for(let c=c0;c<=c1;c++){const ch=G.grid[r][c];if(ch==='.')continue;
   const x=c*T;let y=r*T;const bk=G.bumps[r+','+c];if(bk)y-=Math.sin(bk/8*Math.PI)*8;
@@ -457,7 +457,7 @@ function drawEnts(){const t=G.time;
    const a=t/12;ctx.fillStyle='#2aa7ff';ctx.beginPath();ctx.arc(cx+Math.cos(a)*17,cy+Math.sin(a)*7,3,0,7);ctx.fill()}
   else if(e.k==='flag'){ctx.fillStyle='#ddd';ctx.fillRect(e.x,e.y,6,e.h);ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(e.x+3,e.y,7,0,7);ctx.fill();
    const fy=e.y+12;ctx.fillStyle='#ff4d8d';ctx.beginPath();ctx.moveTo(e.x+6,fy);ctx.lineTo(e.x+58+Math.sin(t/8)*4,fy+16);ctx.lineTo(e.x+6,fy+32);ctx.fill();
-   ctx.font='44px system-ui';ctx.textAlign='center';ctx.fillText(G.world.goal,e.x+70,e.y+e.h-4);ctx.font='bold 14px system-ui';ctx.fillStyle=G.world.hud;ctx.fillText('લક્ષ્ય · GOAL',e.x+3,e.y-14)}}
+   ctx.font='44px system-ui';ctx.textAlign='center';ctx.fillText(G.world.goal,e.x+70,e.y+e.h-4);ctx.font='bold 14px system-ui';ctx.fillStyle=G.world.hud;ctx.fillText('GOAL',e.x+3,e.y-14)}}
  for(const it of G.items){ctx.font='24px system-ui';ctx.textAlign='center';ctx.fillText(it.type==='grow'||G.p.power===0?G.world.grow:G.world.gun,it.x+12,it.y+21)}
 }
 function drawEnemy(e){const x=e.x,y=e.y,w=G.w,t=G.time;
@@ -517,7 +517,7 @@ function drawHUD(){
  if(g&&G.state==='play'){const bw=Math.min(W-20,460),bx=(W-bw)/2,by=portrait?offY+8:top+44;
   ctx.fillStyle='rgba(255,255,255,.95)';rr(bx,by,bw,62,14);ctx.fill();ctx.strokeStyle='#5b6bd8';ctx.lineWidth=3;ctx.stroke();
   ctx.fillStyle='#1d2140';ctx.textAlign='center';ctx.font='900 19px system-ui,"Noto Sans Gujarati",sans-serif';ctx.fillText('❓ '+g.q,W/2,by+25);
-  ctx.font='600 12.5px system-ui,"Noto Sans Gujarati",sans-serif';ctx.fillStyle='#555';ctx.fillText((G.w===0?'':g.en+' · ')+'સાચા જવાબવાળા બોક્સને માથું મારો 👆',W/2,by+48)}
+  ctx.font='600 12.5px system-ui,"Noto Sans Gujarati",sans-serif';ctx.fillStyle='#555';ctx.fillText('Jump up into the box with the right answer 👆',W/2,by+48)}
  else if(G.toast){const tt=G.toast;const a=Math.min(1,tt.t/20);ctx.globalAlpha=a;const bw=Math.min(W-20,480),bx=(W-bw)/2,by=portrait?offY+8:top+44;
   ctx.fillStyle='rgba(20,24,60,.85)';rr(bx,by,bw,58,14);ctx.fill();ctx.fillStyle='#ffd23f';ctx.textAlign='center';ctx.font='900 18px system-ui,"Noto Sans Gujarati",sans-serif';ctx.fillText(tt.a,W/2,by+24);
   ctx.fillStyle='#fff';ctx.font='600 13px system-ui,"Noto Sans Gujarati",sans-serif';ctx.fillText(tt.b,W/2,by+45);ctx.globalAlpha=1}
@@ -552,9 +552,9 @@ function togglePause(){if(!G||G.state!=='play')return;paused=!paused;showScreen(
 const unlocked=(w,l)=>l===0||(save.stars[w+'-0']||0)>0;
 function renderHome(){const el=$('#worlds');el.innerHTML='';const cols=['#ffe08a','#9be7a6','#a9b4ff','#8fe3dc'];
  WORLDS.forEach((wd,w)=>{const d=document.createElement('div');d.className='wc';d.style.background=cols[w];
-  d.innerHTML=`<i>${wd.icon}</i><b>${wd.gu}</b><small>${wd.en}</small><div class="lv"></div>`;
+  d.innerHTML=`<i>${wd.icon}</i><b>${wd.en}</b><div class="lv"></div>`;
   for(let l=0;l<2;l++){const b=document.createElement('button');const s=save.stars[w+'-'+l]||0;const ok=unlocked(w,l);b.disabled=!ok;
-   b.innerHTML=ok?`${w+1}-${l+1}<em>${'★'.repeat(s)}${'☆'.repeat(3-s)}</em>`:`🔒<em>${w+1}-1 પૂરું કરો</em>`;b.onclick=()=>{snd('coin');startLevel(w,l)};d.querySelector('.lv').appendChild(b)}
+   b.innerHTML=ok?`${w+1}-${l+1}<em>${'★'.repeat(s)}${'☆'.repeat(3-s)}</em>`:`🔒<em>Finish ${w+1}-1</em>`;b.onclick=()=>{snd('coin');startLevel(w,l)};d.querySelector('.lv').appendChild(b)}
   el.appendChild(d)});
  $('#muteBtn').textContent=save.mute?'🔇':'🔊';
  const hc=$('#heroPic').getContext('2d');hc.setTransform(4,0,0,4,0,0);hc.clearRect(0,0,60,48);drawHero(hc,19,0,22,46,1,0,1,false,'#2aa7ff');

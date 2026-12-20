@@ -59,7 +59,7 @@ jobs:
           TAG=gyan-kood-latest
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --target "$GITHUB_SHA" --prerelease \
-              --title "Gyan Kood (જ્ઞાન કૂદ) Android APK" \
+              --title "Gyan Kood Android APK" \
               --notes "Download GyanKood.apk on your Android phone and open it to install."
           fi
           gh release upload "$TAG" gyan-kood/android/GyanKood.apk --clobber
