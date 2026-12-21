@@ -100,7 +100,7 @@ const G = {
 };
 scene.add(G.dyn);
 const P = { p: new THREE.Vector3(), vy: 0, yaw: 0, state: 'walk', onGround: true, wall: null, climbTop: 0, climbDir: [0, 0], carrying: null, person: null, speed: 0 };
-const cam = { yaw: 0, pitch: 0.28, dist: 6, pos: new THREE.Vector3(), look: new THREE.Vector3() };
+const cam = { kite: false, kYaw: 0, kPitch: 0.2, kIdle: 0, yaw: 0, pitch: 0.28, dist: 6, pos: new THREE.Vector3(), look: new THREE.Vector3() };
 let myKite = null; // kite state when flying
 
 // ============ input ============
@@ -127,14 +127,14 @@ function tap(id, fn) { $(id).addEventListener('pointerdown', e => { e.preventDef
 {
   const z = $('look'); let id = null, lx = 0, ly = 0;
   z.addEventListener('pointerdown', e => { id = e.pointerId; lx = e.clientX; ly = e.clientY; z.setPointerCapture(id); A.initAudio(); });
-  z.addEventListener('pointermove', e => { if (e.pointerId !== id) return; cam.yaw -= (e.clientX - lx) * 0.006; cam.pitch = clamp(cam.pitch + (e.clientY - ly) * 0.004, -0.2, 1.2); lx = e.clientX; ly = e.clientY; });
+  z.addEventListener('pointermove', e => { if (e.pointerId !== id) return; if (cam.kite) { cam.kYaw -= (e.clientX - lx) * 0.008; cam.kPitch = clamp(cam.kPitch + (e.clientY - ly) * 0.006, -1.2, 1.3); cam.kIdle = 0; lx = e.clientX; ly = e.clientY; return; } cam.yaw -= (e.clientX - lx) * 0.006; cam.pitch = clamp(cam.pitch + (e.clientY - ly) * 0.004, -0.2, 1.2); lx = e.clientX; ly = e.clientY; });
   const end = e => { if (e.pointerId === id) id = null; };
   z.addEventListener('pointerup', end); z.addEventListener('pointercancel', end);
 }
 addEventListener('keydown', e => {
   input.keys[e.code] = true;
   if (G.paused) { if (e.code === 'Escape' && !$('modal').classList.contains('hide') && G.mode !== 'title') closeModal(); return; }
-  if (e.code === 'Space') doJump(); if (e.code === 'KeyF') doLaunch(); if (e.code === 'KeyR') doReel();
+  if (e.code === 'Space') doJump(); if (e.code === 'KeyF') doLaunch(); if (e.code === 'KeyR') doReel(); if (e.code === 'KeyV') toggleKiteCam();
   if (e.code === 'KeyE') doAct(); if (e.code === 'KeyG') doLoot(); if (e.code === 'KeyT') doTukkal();
   if (e.code === 'KeyM') openMap(); if (e.code === 'Escape') openMenu();
 });
@@ -445,7 +445,7 @@ function doReel() { if (myKite && !G.pech) myKite.reeling = true; }
 function endFly(silent) {
   if (!myKite) return;
   SV.kiteHP = myKite.hp;
-  disposeKite(myKite); myKite = null; P.state = 'walk'; G.pech = null; $('pechBar').classList.add('hide');
+  disposeKite(myKite); myKite = null; cam.kite = false; $('bKcam').classList.remove('on'); P.state = 'walk'; G.pech = null; $('pechBar').classList.add('hide');
   A.setSarr(0); updateButtons();
 }
 
@@ -1024,6 +1024,11 @@ function updateMyKite(dt, time) {
 }
 
 // ============ camera ============
+function toggleKiteCam() {
+  if (!myKite) return; cam.kite = !cam.kite; $('bKcam').classList.toggle('on', cam.kite);
+  if (cam.kite) { const a = myKite.anchor, k = myKite.pos; cam.kYaw = Math.atan2(a.x - k.x, a.z - k.z); cam.kPitch = 0.15; cam.kIdle = 0; banner(t('spin360'), 1.6); }
+  A.sfx.click();
+}
 function updateCamera(dt) {
   if (G.photo) {
     const tgt = _v.copy(P.p).add(new THREE.Vector3(0, 1.4, 0));
@@ -1039,6 +1044,14 @@ function updateCamera(dt) {
     look.copy(G.slowTarget.pos); const anc = myKite ? myKite.anchor : P.p;
     want.copy(anc).lerp(look, 0.55); want.y += 2;
     const side = new THREE.Vector3(-(look.z - anc.z), 0, look.x - anc.x).normalize().multiplyScalar(6); want.add(side);
+  } else if (P.state === 'fly' && myKite && cam.kite) {
+    // 360° kite cam: circle round the flying kite, drag to turn, slow spin when left alone
+    cam.kIdle += dt; if (cam.kIdle > 2) cam.kYaw += dt * 0.35;
+    const r = 3.2 * myKite.mesh.scale.x, k = myKite.pos;
+    look.copy(k);
+    want.set(k.x + Math.sin(cam.kYaw) * Math.cos(cam.kPitch) * r, k.y + Math.sin(cam.kPitch) * r, k.z + Math.cos(cam.kYaw) * Math.cos(cam.kPitch) * r);
+    cam.pos.lerp(want, Math.min(1, dt * 6)); cam.look.copy(look);
+    camera.position.copy(cam.pos); camera.lookAt(cam.look); return;
   } else if (P.state === 'fly' && myKite) {
     const a = myKite.anchor, k = myKite.pos;
     const dir = _v2.set(k.x - a.x, 0, k.z - a.z).normalize();
@@ -1245,7 +1258,7 @@ function updateButtons() {
 }
 function setLabels() {
   document.documentElement.lang = ['gu', 'hi', 'en'][SV.lang];
-  $('bPull').textContent = '💪 ' + t('pull'); $('bSlack').textContent = '〰️ ' + t('slack'); $('bReel').textContent = '🧵 ' + t('reel');
+  $('bPull').textContent = '💪 ' + t('pull'); $('bSlack').textContent = '〰️ ' + t('slack'); $('bReel').textContent = '🧵 ' + t('reel'); $('bKcam').textContent = '🔄 360°';
   $('bPull1').textContent = t('pull'); $('bSlack1').textContent = t('slack'); $('bPull2').textContent = t('pull'); $('bSlack2').textContent = t('slack');
   $('bLoot').textContent = '🙌 ' + t('loot'); $('bLoot2').textContent = '🙌 ' + t('loot');
   $('lblWind').textContent = t('wind'); $('lblDor').textContent = t('dor'); $('lblHp').textContent = t('kiteHealth');
@@ -1256,11 +1269,11 @@ function setLabels() {
 
 // ============ modals ============
 function openModal(html, cls = '') {
-  G.paused = true; const m = $('modal'); m.className = cls; $('mbox').innerHTML = html; m.classList.remove('hide');
+  stopViewer(); G.paused = true; const m = $('modal'); m.className = cls; $('mbox').innerHTML = html; m.classList.remove('hide');
   $('mbox').scrollTop = 0;
 }
 function closeModal() {
-  $('modal').classList.add('hide'); if (G.mode !== 'title') G.paused = false; persist(); stopMini();
+  stopViewer(); $('modal').classList.add('hide'); if (G.mode !== 'title') G.paused = false; persist(); stopMini();
 }
 $('modal').addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return; A.initAudio(); A.sfx.click();
@@ -1503,7 +1516,7 @@ let draft = null;
 ACTIONS.design = () => { draft = { ...SV.design }; openDesigner(); };
 function openDesigner() {
   const sw = (a, cur) => KITE_COLORS.map(([n, c]) => `<button class="sw ${cur === c ? 'sel' : ''}" data-a="${a}" data-v="${c}" style="background:#${c.toString(16).padStart(6, '0')}"></button>`).join('');
-  openModal(`${head('🎨 ' + t('design'))}<div class="designer"><canvas id="kprev" width="160" height="160"></canvas><div>
+  openModal(`${head('🎨 ' + t('design'))}<div class="designer"><div class="kv"><canvas id="kprev"></canvas><div class="tiny">${t('spin360')}</div></div><div>
   <div class="row"><b>${t('color1')}</b><div>${sw('dc1', draft.c1)}</div></div>
   <div class="row"><b>${t('color2')}</b><div>${sw('dc2', draft.c2)}</div></div>
   <div class="row"><b>${t('pattern')}</b><div>${PATTERNS.map(p => btn('dpat', tl(PATTERN_NAMES[p]), p, draft.pattern === p ? 'sel' : '')).join('')}</div></div>
@@ -1513,12 +1526,37 @@ function openDesigner() {
   $('dname').addEventListener('input', e => { draft.name = e.target.value; prevKite(); });
   prevKite();
 }
+// 360° kite viewer: drag to turn the kite all the way round, it spins by itself when left alone
+let viewer = null, viewYaw = 0.5, viewPitch = 0.12;
+function stopViewer() {
+  if (!viewer) return; cancelAnimationFrame(viewer.raf);
+  viewer.r.dispose(); viewer.r.forceContextLoss(); viewer = null;
+}
+function startViewer(cv, design) {
+  stopViewer();
+  const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.setSize(cv.clientWidth || 220, cv.clientHeight || 220, false);
+  r.outputColorSpace = THREE.SRGBColorSpace;
+  const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0x8a6a40, 2.4));
+  const cm = new THREE.PerspectiveCamera(32, 1, 0.1, 50); cm.position.set(0, 0, 6);
+  const k = makeKite(design, 1); k.position.y = 0.3; sc.add(k);
+  viewer = { r, sc, cm, k, drag: null, idle: 0, raf: 0 };
+  cv.onpointerdown = e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); viewer.drag = [e.clientX, e.clientY]; };
+  cv.onpointermove = e => { if (!viewer || !viewer.drag) return; viewYaw += (e.clientX - viewer.drag[0]) * 0.012; viewPitch = clamp(viewPitch + (e.clientY - viewer.drag[1]) * 0.01, -1.4, 1.4); viewer.drag = [e.clientX, e.clientY]; viewer.idle = 0; };
+  cv.onpointerup = cv.onpointercancel = () => { if (viewer) viewer.drag = null; };
+  let last = performance.now();
+  const loop = now => {
+    if (!viewer) return; const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!viewer.drag) { viewer.idle += dt; if (viewer.idle > 1.5) viewYaw += dt * 0.9; }
+    k.rotation.set(viewPitch, viewYaw, Math.sin(now / 900) * 0.06);
+    r.render(sc, cm); viewer.raf = requestAnimationFrame(loop);
+  };
+  viewer.raf = requestAnimationFrame(loop);
+}
 function prevKite() {
-  const cv = $('kprev'); if (!cv) return; const g = cv.getContext('2d');
-  const tmp = document.createElement('canvas'); tmp.width = tmp.height = 128;
-  drawKiteTex(tmp, draft);
-  g.clearRect(0, 0, 160, 160); g.save(); g.translate(80, 80); g.rotate(Math.PI / 4);
-  g.drawImage(tmp, -56, -56, 112, 112); g.restore();
+  const cv = $('kprev'); if (!cv) return;
+  if (viewer && viewer.r.domElement === cv) { redrawKite(viewer.k, draft); return; }
+  startViewer(cv, draft);
 }
 ACTIONS.dc1 = v => { draft.c1 = +v; draft.cname = (KITE_COLORS.find(k => k[1] === +v) || ['red'])[0]; openDesigner(); };
 ACTIONS.dc2 = v => { draft.c2 = +v; openDesigner(); };
@@ -1705,7 +1743,7 @@ function twoNext() {
 }
 
 // ============ HUD buttons ============
-tap('bJump', doJump); tap('bLaunch', doLaunch); tap('bAct', doAct); tap('bReel', doReel);
+tap('bJump', doJump); tap('bLaunch', doLaunch); tap('bAct', doAct); tap('bReel', doReel); tap('bKcam', toggleKiteCam);
 tap('bLoot', doLoot); tap('bLoot2', doLoot); tap('bPush', doPush); tap('bCut', doSnip); tap('bCut2', doSnip); tap('bTukkal', doTukkal);
 tap('bMenu', openMenu); tap('bMap', openMap); tap('bMusic', openMusic); tap('bPhoto', startPhoto);
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.mode !== 'title' && $('modal').classList.contains('hide')) openMenu(); persist(); });

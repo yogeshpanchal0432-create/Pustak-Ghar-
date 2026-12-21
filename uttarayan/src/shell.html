@@ -114,7 +114,9 @@ h3{margin:12px 0 4px;font-size:16px;color:var(--hi)}
 .alb{text-align:center;font-size:10px;opacity:.6}.alb.got{opacity:1}
 .alb i{display:block;width:30px;height:30px;margin:4px auto;transform:rotate(45deg);border-radius:3px}
 .designer{display:flex;gap:16px;align-items:flex-start}
-#kprev{background:#87ceeb;border-radius:14px;flex:none}
+#kprev{background:linear-gradient(#5fb4e8,#bfe6ff);border-radius:14px;flex:none;width:220px;height:220px;touch-action:none;cursor:grab}
+.kv{flex:none;text-align:center}
+#bKcam.on{background:#ffd23f;color:#222}
 .sw{width:30px;height:30px;border-radius:50%;border:3px solid transparent;margin:2px}.sw.sel{border-color:#fff}
 input[type=range]{width:200px}
 #dname{font:inherit;padding:8px;border-radius:10px;border:0;width:200px}
@@ -153,7 +155,7 @@ p.big{font-size:40px;text-align:center;font-weight:900;margin:10px}
   <div id="flyBtns" class="btns hide">
     <button class="gb" id="bLoot2"></button>
     <button class="gb" id="bCut2"></button>
-    <button class="gb blu" id="bReel"></button>
+    <div class="row2"><button class="gb" id="bKcam"></button><button class="gb blu" id="bReel"></button></div>
     <div class="row2"><button class="gb round grn" id="bSlack"></button><button class="gb round pink" id="bPull"></button></div>
   </div>
   <div id="twoBtns" class="hide"><div id="score2"></div>

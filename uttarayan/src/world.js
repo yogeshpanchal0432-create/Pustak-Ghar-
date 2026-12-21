@@ -411,6 +411,17 @@ function geo() {
   G.bun = new THREE.SphereGeometry(0.07, 8, 6);
   G.shoe = new THREE.BoxGeometry(0.1, 0.06, 0.2);
   G.dupatta = new THREE.BoxGeometry(0.42, 0.5, 0.03);
+  G.shoe.translate(0, -0.68, 0.04);
+  G.hand = new THREE.SphereGeometry(0.06, 8, 6); G.hand.scale(1, 1.25, 0.8); G.hand.translate(0, -0.52, 0);
+  G.neck = new THREE.CylinderGeometry(0.06, 0.07, 0.12, 8);
+  // face details: nose, ears and brows so faces read as people from close up
+  const nose = new THREE.ConeGeometry(0.022, 0.06, 6); nose.rotateX(Math.PI / 2); nose.translate(0, -0.015, 0.14);
+  const ear1 = new THREE.SphereGeometry(0.03, 6, 4); ear1.scale(0.5, 1, 1); ear1.translate(-0.135, 0, 0);
+  const ear2 = ear1.clone(); ear2.translate(0.27, 0, 0);
+  G.face = mergeGeometries([nose, ear1, ear2].map(x => x.index ? x.toNonIndexed() : x));
+  const b1 = new THREE.BoxGeometry(0.05, 0.01, 0.01); b1.translate(-0.045, 0.055, 0.128);
+  const b2 = b1.clone(); b2.translate(0.09, 0, 0);
+  G.brows = mergeGeometries([b1, b2]);
   return G;
 }
 export function makePerson(o = {}) {
@@ -424,16 +435,19 @@ export function makePerson(o = {}) {
   head.add(new THREE.Mesh(g.head, skin));
   const hr = new THREE.Mesh(g.hair, hair); hr.position.y = 0.015; hr.rotation.x = -0.25; head.add(hr);
   head.add(new THREE.Mesh(g.eyes, mat(0x111111)));
+  head.add(new THREE.Mesh(g.face, skin), new THREE.Mesh(g.brows, hair));
+  const neck = new THREE.Mesh(g.neck, skin); neck.position.y = 1.5; body.add(neck);
   if (o.cap) { const c = new THREE.Mesh(g.cap, mat(o.cap)); c.position.y = 0.11; head.add(c); const v = new THREE.Mesh(g.visor, mat(o.cap)); v.position.set(0, 0.08, 0.15); head.add(v); }
   if (o.glasses) { const gl = new THREE.Mesh(g.glasses, mat(0x111111)); gl.position.set(0, 0.03, 0.13); head.add(gl); }
   if (o.bun) { const b = new THREE.Mesh(g.bun, hair); b.position.set(0, 0.02, -0.15); head.add(b); }
   const armL = new THREE.Group(), armR = new THREE.Group();
   armL.position.set(0.25, 1.47, 0); armR.position.set(-0.25, 1.47, 0);
-  armL.add(new THREE.Mesh(g.limb, o.sleeve ? mat(o.sleeve) : skin)); armR.add(new THREE.Mesh(g.limb, o.sleeve ? mat(o.sleeve) : skin));
+  armL.add(new THREE.Mesh(g.limb, o.sleeve ? mat(o.sleeve) : skin), new THREE.Mesh(g.hand, skin)); armR.add(new THREE.Mesh(g.limb, o.sleeve ? mat(o.sleeve) : skin), new THREE.Mesh(g.hand, skin));
   body.add(armL, armR);
   const legL = new THREE.Group(), legR = new THREE.Group();
   legL.position.set(0.1, 0.9, 0); legR.position.set(-0.1, 0.9, 0);
-  legL.add(new THREE.Mesh(g.leg, pants)); legR.add(new THREE.Mesh(g.leg, pants));
+  const shoe = mat(o.shoe || 0x3b2a1e);
+  legL.add(new THREE.Mesh(g.leg, pants), new THREE.Mesh(g.shoe, shoe)); legR.add(new THREE.Mesh(g.leg, pants), new THREE.Mesh(g.shoe, shoe));
   body.add(legL, legR);
   if (o.skirt) { const sk = new THREE.Mesh(g.skirt, mat(o.skirt)); sk.position.y = 1.0; body.add(sk); }
   if (o.dupatta) { const d = new THREE.Mesh(g.dupatta, mat(o.dupatta)); d.position.set(0, 1.25, -0.16); d.rotation.x = 0.15; body.add(d); }
@@ -508,20 +522,38 @@ export function drawKiteTex(cv, d) {
   if (d.name) { g.font = `bold ${w * 0.11}px sans-serif`; g.textAlign = 'center'; g.fillStyle = '#fff'; g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = w / 50; g.strokeText(d.name.slice(0, 10), 0, R * 0.45); g.fillText(d.name.slice(0, 10), 0, R * 0.45); }
   g.restore();
 }
-let kiteGeo = null, tailGeo = null;
+let kiteGeo = null, tailGeo = null, stickGeo = null, stickMat = null, kinnaGeo = null;
+const KB = 0.14; // how much the sail bows back
+const kiteZ = (x, y) => -KB * (x * x) / 0.5 - 0.02 * Math.abs(y);
 export function makeKite(design, size = 1) {
   if (!kiteGeo) {
-    kiteGeo = new THREE.PlaneGeometry(1, 1); kiteGeo.rotateZ(Math.PI / 4); kiteGeo.scale(1, 1.15, 1);
+    // sail: a diamond, bent along the bow like real paper on a bamboo kaanp
+    kiteGeo = new THREE.PlaneGeometry(1, 1, 10, 10); kiteGeo.rotateZ(Math.PI / 4); kiteGeo.scale(1, 1.15, 1);
+    const pa = kiteGeo.attributes.position;
+    for (let i = 0; i < pa.count; i++) pa.setZ(i, kiteZ(pa.getX(i), pa.getY(i)));
+    kiteGeo.computeVertexNormals();
     tailGeo = new THREE.BufferGeometry();
     tailGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, -0.8, 0, -0.18, -1.15, 0, 0.18, -1.15, 0], 3));
     tailGeo.computeVertexNormals();
+    // bamboo: straight spine (dhaddho) + curved bow (kaanp)
+    const parts = [];
+    const spine = new THREE.CylinderGeometry(0.012, 0.012, 1.62, 5); spine.translate(0, 0, 0.012); parts.push(spine);
+    const pts = []; for (let i = 0; i <= 16; i++) { const x = -0.7 + 1.4 * i / 16; const y = 0.5 * (1 - (x / 0.7) ** 2) * 0.62 + 0.02; pts.push(new THREE.Vector3(x, y, kiteZ(x, y) + 0.012)); }
+    parts.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.01, 4));
+    stickGeo = mergeGeometries(parts);
+    stickMat = new THREE.MeshLambertMaterial({ color: 0xc9a46a });
+    // kinna: two threads from the spine meeting in front, where the manjo is tied
+    kinnaGeo = new THREE.BufferGeometry();
+    kinnaGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.3, 0.02, 0, -0.05, 0.42, 0, -0.05, 0.42, 0, -0.45, 0.02], 3));
   }
   const cv = document.createElement('canvas'); cv.width = cv.height = 128;
   drawKiteTex(cv, design);
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.Mesh(kiteGeo, new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, fog: true }));
   const tail = new THREE.Mesh(tailGeo, new THREE.MeshBasicMaterial({ color: design.c2, side: THREE.DoubleSide }));
-  const grp = new THREE.Group(); const inner = new THREE.Group(); inner.add(m, tail); grp.add(inner);
+  const sticks = new THREE.Mesh(stickGeo, stickMat);
+  const kinna = new THREE.LineSegments(kinnaGeo, new THREE.LineBasicMaterial({ color: 0xeeeeee, transparent: true, opacity: 0.8 }));
+  const grp = new THREE.Group(); const inner = new THREE.Group(); inner.add(m, tail, sticks, kinna); grp.add(inner);
   grp.scale.setScalar(1.5 * size);
   grp.userData = { inner, tex, cv, design };
   return grp;
