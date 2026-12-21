@@ -49,6 +49,7 @@ button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit}
 .gb.round{width:84px;height:84px;border-radius:50%;padding:0;min-width:0;font-size:15px}
 .gb.on{transform:translateY(2px);filter:brightness(.85)}
 .gb.pink{background:var(--pink);color:#fff}.gb.yel{background:var(--hi)}.gb.grn{background:#06d6a0}.gb.blu{background:#3a86ff;color:#fff}.gb.dim{opacity:.55}
+#bCut,#bCut2{background:#fff;border:3px solid #e63946}
 #bLoot,#bLoot2{background:#ffbe0b;animation:pulse .6s infinite alternate}
 @keyframes pulse{to{transform:scale(1.08)}}
 .row2{display:flex;gap:10px;align-items:flex-end}
@@ -146,10 +147,12 @@ p.big{font-size:40px;text-align:center;font-weight:900;margin:10px}
     <button class="gb" id="bAct"></button>
     <button class="gb" id="bTukkal"></button>
     <button class="gb" id="bLoot"></button>
+    <div class="row2"><button class="gb" id="bCut"></button><button class="gb pink" id="bPush"></button></div>
     <div class="row2"><button class="gb pink" id="bLaunch"></button><button class="gb round yel" id="bJump"></button></div>
   </div>
   <div id="flyBtns" class="btns hide">
     <button class="gb" id="bLoot2"></button>
+    <button class="gb" id="bCut2"></button>
     <button class="gb blu" id="bReel"></button>
     <div class="row2"><button class="gb round grn" id="bSlack"></button><button class="gb round pink" id="bPull"></button></div>
   </div>

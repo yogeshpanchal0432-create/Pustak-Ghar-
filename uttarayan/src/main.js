@@ -8,7 +8,7 @@ import { C, N, SIZE, FLOOR, rng, buildArea, makePerson, animPerson, makeKite, re
 const KEY = 'kaaipoche3d_v1';
 const DEF = () => ({
   lang: 0, coins: 150, owned: { kite: ['saadi'], manjo: ['saado'], firki: ['nani'], decor: [] },
-  eq: { kite: 'saadi', manjo: 'saado', firki: 'nani' }, spare: 6, tape: 2, tukkal: 2, vaas: false,
+  eq: { kite: 'saadi', manjo: 'saado', firki: 'nani' }, spare: 6, tape: 2, tukkal: 2, vaas: false, katar: false,
   design: { c1: 0xff5fa2, c2: 0xffd23f, pattern: 'adhi', name: '', sticker: '⭐' }, kinna: 0.85, manjoBonus: 0, kiteHP: 100,
   stats: { cut: 0, loot: 0, bird: 0, launch: 0, garba: 0, tukkal: 0, dada: 0, manjo: 0, design: 0, eat: 0, visit_srt: 0, visit_vdr: 0 },
   today: {}, story: {}, daily: null, album: {}, day: 1, time: 7 * 60, city: 0, area: 0, dadaLvl: 1, dadaBeatDay: 0,
@@ -225,7 +225,7 @@ function loadArea() {
     sp.position.set(s.x, 3.4, s.z); G.dyn.add(sp);
   }
   // birds
-  for (let i = 0; i < 9; i++) spawnBird();
+  for (let i = 0; i < 16; i++) spawnBird();
   // background sky kites
   buildSkyKites();
   buildClouds();
@@ -278,7 +278,7 @@ function buildSkyKites() {
   skyData = [];
   const pos = new Float32Array(n * 6);
   for (let i = 0; i < n; i++) {
-    const a = R() * Math.PI * 2, d = 50 + R() * 230;
+    const a = R() * Math.PI * 2, d = 30 + R() * SIZE;
     const base = new THREE.Vector3(SIZE / 2 + Math.cos(a) * d, 6 + R() * 12, SIZE / 2 + Math.sin(a) * d);
     skyData.push({ base, L: 30 + R() * 50, ph: R() * 6, sp: 0.3 + R() * 0.6, size: 1.6 + R() });
     skyKites.setColorAt(i, new THREE.Color(KITE_COLORS[(R() * 8) | 0][1]));
@@ -412,13 +412,13 @@ function endFly(silent) {
 function flyerCountTarget() {
   if (G.mode === 'duel' || G.mode === 'two') return 0;
   const h = (SV.time / 60) % 24;
-  if (h < 7) return 0; if (h < 10) return 3; if (h < 17) return 6; if (h < 19) return 4; return 1;
+  if (h < 7) return 0; if (h < 10) return 4; if (h < 17) return 8; if (h < 19) return 5; return 1;
 }
 function spawnFlyer(isDada = false, near = null, opts = {}) {
   const A2 = G.area; let roof;
   if (isDada) roof = { x: A2.dada[0], z: A2.dada[1], h: A2.dada[2] };
   else if (near) roof = near;
-  else { const r2 = Math.random; roof = A2.randomRoof(r2, P.p.x, P.p.z, 10, 55); }
+  else { const r2 = Math.random; roof = A2.randomRoof(r2, P.p.x, P.p.z, 8, 60); }
   const woman = !isDada && R() < 0.3;
   const person = makePerson(isDada ? { shirt: 0x111111, pants: 0x222222, skin: 0x8d5524, glasses: true, cap: 0xe63946, scale: 1.12 } :
     { shirt: KITE_COLORS[(R() * 8) | 0][1], pants: 0x2b2d42, skin: [0xc68642, 0xa86b3c, 0x8d5524][(R() * 3) | 0], skirt: woman ? KITE_COLORS[(R() * 8) | 0][1] : null, bun: woman, dupatta: woman ? 0xffd166 : null, cap: R() < 0.4 ? 0xffffff : null });
@@ -454,6 +454,20 @@ function updateFlyers(dt, time) {
   for (let i = G.flyers.length - 1; i >= 0; i--) {
     const f = G.flyers[i]; f.t += dt;
     const k = f.k;
+    if (f.state === 'down') { // shoved: lying on the roof
+      f.down -= dt; const r = f.person.root;
+      r.rotation.x = lerp(r.rotation.x, -Math.PI / 2, Math.min(1, dt * 8)); r.position.y = f.pos.y + 0.25;
+      if (f.down <= 0) { r.rotation.x = 0; r.position.y = f.pos.y; f.state = 'angry'; f.angry = 7; }
+      continue;
+    }
+    if (f.state === 'angry') { // chases the player for payback
+      f.angry -= dt; const r = f.person.root;
+      const dx = P.p.x - r.position.x, dz = P.p.z - r.position.z, d = Math.hypot(dx, dz);
+      if (d > 0.9 && d < 40) { r.position.x += dx / d * 4.6 * dt; r.position.z += dz / d * 4.6 * dt; r.rotation.y = Math.atan2(dx, dz); animPerson(f.person, 'run', dt, 4.6); const top = G.area.cellTop(r.position.x, r.position.z); r.position.y = lerp(r.position.y, top > 50 ? r.position.y : top, Math.min(1, dt * 5)); }
+      if (d <= 0.9) { knockPlayer(); f.angry = 0; }
+      if (f.angry <= 0) { f.state = 'gone'; f.leave = 2.5; f.person.root.rotation.x = 0; }
+      continue;
+    }
     if (f.state === 'gone') { // walking off
       f.leave -= dt; f.person.root.position.y -= dt * 0.6; animPerson(f.person, 'walk', dt, 1);
       f.person.root.translateZ(dt * 1.2);
@@ -698,9 +712,16 @@ function updateKids(dt) {
         const fi = G.free.indexOf(tg); if (fi >= 0) { G.dyn.remove(tg.mesh, tg.trail); G.free.splice(fi, 1); }
         if (r.position.distanceTo(P.p) < 45) comm(t('kidGot') + ` (${k.name})`);
         for (const o of G.kids) if (o.target === tg) o.target = null;
-        k.life = 3;
+        k.carry = { mesh: tg.mesh, design: tg.design, typ: tg.typ }; G.dyn.remove(tg.mesh); tg.mesh.rotation.set(0, 0, 0); tg.mesh.scale.setScalar(0.9); tg.mesh.position.set(0, 1.9, -0.25); r.add(tg.mesh);
+        k.life = 14; k.target = null;
       }
-    } else { animPerson(k.p, 'cheer', dt); }
+    } else if (k.carry) { // run away from the player with the kite
+      const dx = r.position.x - P.p.x, dz = r.position.z - P.p.z, d = Math.hypot(dx, dz) || 1;
+      r.position.x = clamp(r.position.x + dx / d * k.sp * 0.8 * dt, 1, SIZE - 1); r.position.z = clamp(r.position.z + dz / d * k.sp * 0.8 * dt, 1, SIZE - 1);
+      r.rotation.y = Math.atan2(dx, dz); animPerson(k.p, 'run', dt, k.sp);
+      const top = G.area.cellTop(r.position.x, r.position.z); r.position.y = lerp(r.position.y, top > 50 ? r.position.y : top, Math.min(1, dt * 4));
+    } else if (k.dazed > 0) { k.dazed -= dt; r.rotation.x = lerp(r.rotation.x, -Math.PI / 2, Math.min(1, dt * 8)); r.position.y = G.area.cellTop(r.position.x, r.position.z) + 0.2; }
+    else { animPerson(k.p, 'cheer', dt); }
     if (k.life <= 0) { G.dyn.remove(r); G.kids.splice(i, 1); }
   }
 }
@@ -899,6 +920,11 @@ function tryMove(nx, nz, dx, dz) {
 }
 function updatePlayer(dt, time) {
   const pr = P.person;
+  if (P.state === 'stun') {
+    P.stun -= dt; pr.root.rotation.z = Math.sin(time * 20) * 0.15; animPerson(pr, 'idle', dt);
+    if (P.stun <= 0) { P.state = 'walk'; pr.root.rotation.z = 0; }
+    pr.root.position.copy(P.p); return;
+  }
   if (P.state === 'climb') {
     P.p.y += 5 * dt; animPerson(pr, 'climb', dt);
     if (P.p.y >= P.climbTop) { P.p.y = P.climbTop; P.p.x += P.climbDir[0] * 0.7; P.p.z += P.climbDir[1] * 0.7; P.state = 'walk'; P.vy = 0; }
@@ -1042,6 +1068,66 @@ function doAct() {
   updateButtons();
 }
 
+// ============ shove & scissors ============
+function findPushTarget() {
+  if (P.state !== 'walk') return null;
+  for (const f of G.flyers) {
+    if (!f.k || f.human || !(f.state === 'fly' || f.state === 'launch')) continue;
+    const q = f.person.root.position; if (Math.hypot(q.x - P.p.x, q.z - P.p.z) < 1.8 && Math.abs(q.y - P.p.y) < 1.2) return { f };
+  }
+  for (const k of G.kids) { if (!k.carry) continue; const q = k.p.root.position; if (Math.hypot(q.x - P.p.x, q.z - P.p.z) < 1.8 && Math.abs(q.y - P.p.y) < 1.5) return { kid: k }; }
+  return null;
+}
+function findSnipTarget() {
+  if (!SV.katar || !(P.state === 'walk' || P.state === 'fly')) return null;
+  const hpnt = handPos(new THREE.Vector3());
+  let best = null, bd = 2.2;
+  for (const f of G.flyers) {
+    if (!f.k || f.human || f.k.L < 4) continue;
+    const r = segDist(hpnt, hpnt.clone().add(new THREE.Vector3(0, 0.01, 0)), f.k.anchor, f.k.pos);
+    if (r.d < bd && r.t > 0.03) { bd = r.d; best = f; }
+  }
+  return best;
+}
+function doPush() {
+  const tg = G.pushT; if (!tg || G.paused) return;
+  { const q = (tg.f ? tg.f.person : tg.kid.p).root.position; P.yaw = Math.atan2(q.x - P.p.x, q.z - P.p.z); }
+  const pr = P.person; pr.armL.rotation.x = pr.armR.rotation.x = -1.6;
+  A.sfx.pop(); vib(60);
+  if (tg.kid) {
+    const k = tg.kid; const m = k.carry.mesh; k.p.root.remove(m);
+    const pos = k.p.root.position.clone(); pos.x += 0.8; m.position.copy(pos); m.position.y += 0.1; m.rotation.set(-Math.PI / 2 + 0.2, 0, 1); m.scale.setScalar(1.5);
+    G.dyn.add(m); const mark = sprite('⬇️', 1.2); mark.position.copy(pos).y += 2.2; G.dyn.add(mark);
+    G.loots.push({ mesh: m, mark, pos, design: k.carry.design, typ: k.carry.typ, from: 'ai', life: 40 });
+    k.carry = null; k.dazed = 2.5; k.life = 4;
+    banner(t('kidDrop'), 2, 'gold'); return;
+  }
+  const f = tg.f, k = f.k;
+  if (f.isDada) { knockPlayer(); comm(['દાદાને ધક્કો? દાદાએ ઊલટો ધક્કો માર્યો 😂👑', 'दादा को धक्का? दादा ने उल्टा धक्का मारा 😂👑', 'Shove Dada? Dada shoved you right back 😂👑'][SV.lang]); return; }
+  f.k = null; f.state = 'down'; f.down = 3.5;
+  comm(tl(pick(COMM.pushed)).replace('{n}', f.name)); cheerNear(P.p, 30);
+  if (!myKite && SV.spare >= 0) { // grab the string: the kite is now yours
+    myKite = k; P.state = 'fly'; k.maxL = Math.max(firki(SV.eq.firki).len, k.L + 5); k.reeling = false; k.pull = k.slack = false;
+    handPos(k.anchor); stat('loot'); SV.album[k.typ.id + ':' + (k.design.cname || 'red')] = 1; SV.spare++;
+    banner(t('stolen'), 2.2, 'gold'); A.sfx.good();
+  } else { cutKite(k, 'ai', f); }
+  updateButtons();
+}
+function doSnip() {
+  const f = G.snipT; if (!f || !f.k || G.paused) return;
+  if (G.pech && G.pech.f === f) { G.pech = null; $('pechBar').classList.add('hide'); }
+  cutKite(f.k, 'ai', f); f.k = null; f.state = 'gone'; f.leave = 3;
+  A.sfx.pech(); vib(50); banner(t('snipped'), 2, 'gold'); addCoins(15); stat('cut');
+  comm(tl(pick(COMM.snipVictim)).replace('{n}', f.name));
+  updateButtons();
+}
+function knockPlayer() {
+  if (P.state === 'climb') return;
+  if (myKite) { const k = myKite; myKite = null; cutKite(k, 'me', null); SV.spare = Math.max(0, SV.spare - 1); $('pechBar').classList.add('hide'); G.pech = null; A.setSarr(0); }
+  P.state = 'stun'; P.stun = 1.6; A.sfx.pop(); vib(150);
+  banner(t('revenge'), 2.2, 'red'); updateButtons();
+}
+
 // ============ HUD ============
 let minimapBg = null; const mmc = $('mini'); const mmg = mmc.getContext('2d');
 function drawMinimap() {
@@ -1095,7 +1181,9 @@ function updateButtons() {
   G.act = G.mode === 'world' ? findAct() : null;
   const grab = nearestGrabbable();
   const wallNear = P.wall && G.tm - P.wall.t < 0.35;
-  const key = [fly, !!G.act && G.act.label, !!grab, wallNear, G.night > 0.5 && SV.tukkal > 0, canLaunch(), G.mode].join('|');
+  G.pushT = G.mode === 'world' ? findPushTarget() : null;
+  G.snipT = G.mode === 'world' ? findSnipTarget() : null;
+  const key = [fly, !!G.act && G.act.label, !!grab, wallNear, G.night > 0.5 && SV.tukkal > 0, canLaunch(), G.mode, !!G.pushT, !!G.snipT].join('|');
   if (key === lastBtnKey) return; lastBtnKey = key;
   const two = G.mode === 'two'; $('hud').classList.toggle('two', two);
   $('walkBtns').classList.toggle('hide', fly || two);
@@ -1108,6 +1196,8 @@ function updateButtons() {
   $('bLaunch').textContent = '🪁 ' + t('launch'); $('bLaunch').classList.toggle('dim', !canLaunch());
   $('bAct').classList.toggle('hide', !G.act); if (G.act) $('bAct').textContent = G.act.label;
   $('bLoot').classList.toggle('hide', !grab); $('bLoot2').classList.toggle('hide', !grab);
+  $('bPush').classList.toggle('hide', !G.pushT); $('bPush').textContent = t('push');
+  $('bCut').classList.toggle('hide', !G.snipT); $('bCut2').classList.toggle('hide', !G.snipT); $('bCut').textContent = $('bCut2').textContent = t('cutStr');
   $('bTukkal').classList.toggle('hide', !(G.night > 0.5 && SV.tukkal > 0) || fly);
   $('bTukkal').textContent = `🏮 ${t('tukkal')} ×${SV.tukkal}`;
 }
@@ -1248,7 +1338,7 @@ function openShop(tab) {
   if (shopTab === 'kite') items = KITE_TYPES.map(k => card('🪁 ' + tl(k.name), `⚡${k.speed} ⬆️${k.lift} ⚖️${k.stab}`, k.price, 'buyEq', 'kite:' + k.id, st('kite', k.id))).join('') + card('🪁 ' + t('spareKites'), `${t('kites')}: ${SV.spare}`, 50, 'buyItem', 'spare', 'buy');
   if (shopTab === 'manjo') items = MANJOS.map(k => card('🧵 ' + tl(k.name), `💪 ${k.str}`, k.price, 'buyEq', 'manjo:' + k.id, st('manjo', k.id))).join('');
   if (shopTab === 'firki') items = FIRKIS.map(k => card('🎡 ' + tl(k.name), `${k.len} m`, k.price, 'buyEq', 'firki:' + k.id, st('firki', k.id))).join('');
-  if (shopTab === 'items') items = card('🩹 ' + t('tape'), `${SV.tape}`, 30, 'buyItem', 'tape', 'buy') + card('🏮 ' + t('tukkals'), `${SV.tukkal}`, 60, 'buyItem', 'tukkal', 'buy') + card('🎋 ' + t('vaas'), '', 250, 'buyItem', 'vaas', SV.vaas ? 'owned' : 'buy');
+  if (shopTab === 'items') items = card('🩹 ' + t('tape'), `${SV.tape}`, 30, 'buyItem', 'tape', 'buy') + card('🏮 ' + t('tukkals'), `${SV.tukkal}`, 60, 'buyItem', 'tukkal', 'buy') + card('🎋 ' + t('vaas'), '', 250, 'buyItem', 'vaas', SV.vaas ? 'owned' : 'buy') + card('✂️ ' + t('katar'), '', 200, 'buyItem', 'katar', SV.katar ? 'owned' : 'buy');
   if (shopTab === 'decor') items = DECOR.map(d => card({ lights: '💡', toran: '🎏', umbrella: '⛱️', gadla: '🛏️', speaker: '🔊', flags: '🚩' }[d.id] + ' ' + t(d.id), t('homeRoof'), d.price, 'buyDecor', d.id, SV.owned.decor.includes(d.id) ? 'owned' : 'buy')).join('');
   openModal(`${head('🪁 ' + t('shop') + ` <span class="coin">🪙 ${SV.coins}</span>`)}<div class="ctabs">${tabs.map(([id, l]) => btn('shopTab', l, id, id === shopTab ? 'sel' : '')).join('')}</div><div class="cards">${items}</div>`, 'wide');
 }
@@ -1261,10 +1351,10 @@ ACTIONS.buyEq = v => {
   SV.eq[kind] = id; persist(); openShop();
 };
 ACTIONS.buyItem = v => {
-  const price = { spare: 50, tape: 30, tukkal: 60, vaas: 250 }[v];
-  if (v === 'vaas' && SV.vaas) return;
+  const price = { spare: 50, tape: 30, tukkal: 60, vaas: 250, katar: 200 }[v];
+  if ((v === 'vaas' && SV.vaas) || (v === 'katar' && SV.katar)) return;
   if (!pay(price)) return;
-  if (v === 'spare') SV.spare += 5; if (v === 'tape') SV.tape += 3; if (v === 'tukkal') SV.tukkal += 3; if (v === 'vaas') SV.vaas = true;
+  if (v === 'spare') SV.spare += 5; if (v === 'tape') SV.tape += 3; if (v === 'tukkal') SV.tukkal += 3; if (v === 'vaas') SV.vaas = true; if (v === 'katar') SV.katar = true;
   persist(); openShop();
 };
 ACTIONS.buyDecor = v => { if (SV.owned.decor.includes(v)) return; const d = DECOR.find(x => x.id === v); if (!pay(d.price)) return; SV.owned.decor.push(v); buildDecor(); persist(); openShop(); };
@@ -1574,7 +1664,7 @@ function twoNext() {
 
 // ============ HUD buttons ============
 tap('bJump', doJump); tap('bLaunch', doLaunch); tap('bAct', doAct); tap('bReel', doReel);
-tap('bLoot', doLoot); tap('bLoot2', doLoot); tap('bTukkal', doTukkal);
+tap('bLoot', doLoot); tap('bLoot2', doLoot); tap('bPush', doPush); tap('bCut', doSnip); tap('bCut2', doSnip); tap('bTukkal', doTukkal);
 tap('bMenu', openMenu); tap('bMap', openMap); tap('bMusic', openMusic); tap('bPhoto', startPhoto);
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.mode !== 'title' && $('modal').classList.contains('hide')) openMenu(); persist(); });
 window.__pause = () => { if (G.mode !== 'title' && $('modal').classList.contains('hide')) openMenu(); persist(); };
@@ -1592,7 +1682,7 @@ function frame(now) {
   let dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (G.mode === 'title') {
     // slow orbit for the title backdrop
-    time += dt; if (G.area) { const c = SIZE / 2; camera.position.set(c + Math.cos(time * 0.05) * 70, 45, c + Math.sin(time * 0.05) * 70); camera.lookAt(c, 10, c); updateSky(); updateSkyKites(time); updateBirds(dt, time); }
+    time += dt; if (G.area) { const c = SIZE / 2; camera.position.set(c + Math.cos(time * 0.05) * 100, 55, c + Math.sin(time * 0.05) * 100); camera.lookAt(c, 10, c); updateSky(); updateSkyKites(time); updateBirds(dt, time); }
     renderer.render(scene, camera); return;
   }
   if (!G.paused) {

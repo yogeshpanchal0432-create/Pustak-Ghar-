@@ -3,8 +3,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { KITE_COLORS } from './data.js';
 
 export const C = 4;        // cell size (m)
-export const N = 31;       // cells per side
-export const SIZE = C * N; // 124 m
+export const N = 61;       // cells per side
+export const SIZE = C * N; // 244 m
+const B = (N - 1) / 5, O = 3; // blocks per side, offset of the central landmark layout
 export const FLOOR = 3;
 
 export function rng(seed) {
@@ -115,17 +116,20 @@ export function buildArea(city, area) {
   };
   const feat = { plaza: null, water: [], trees: [], landmark: area.kind };
   // every area has one plaza (chowk) for garba, stalls and the bird centre
-  let plaza = [1, 3];
-  if (area.kind === 'chowk') { blockRange(2, 2, 3, 3, 0); plaza = [2, 2]; feat.bigPlaza = true; }
-  else if (area.kind === 'lake') { blockRange(2, 2, 3, 3, 2); block(1, 4, 0); plaza = [1, 4]; }
-  else if (area.kind === 'river') { blockRange(0, 5, 5, 5, 2); block(2, 3, 0); plaza = [2, 3]; }
-  else if (area.kind === 'garden') { blockRange(2, 2, 3, 3, 3); block(1, 4, 0); plaza = [1, 4]; }
-  else if (area.kind === 'gate') { block(2, 2, 0); block(3, 2, 0); plaza = [2, 2]; feat.bigPlaza = true; }
-  else if (area.kind === 'palace') { blockRange(3, 0, 5, 1, 3); block(1, 3, 0); plaza = [1, 3]; }
-  else { block(2, 3, 0); plaza = [2, 3]; }
-  if (area.kind === 'chowk' || area.kind === 'gate') feat.plaza = [(plaza[0] * 5 + 1) * C, (plaza[1] * 5 + 1) * C, (area.kind === 'gate' ? 9 : 9) * C, 9 * C];
+  let plaza = [1 + O, 3 + O];
+  const bl = (bi, bj, t) => block(bi + O, bj + O, t), blr = (a, b, c, d, t) => blockRange(a + O, b + O, c + O, d + O, t);
+  if (area.kind === 'chowk') { blr(2, 2, 3, 3, 0); plaza = [2 + O, 2 + O]; feat.bigPlaza = true; }
+  else if (area.kind === 'lake') { blr(2, 2, 3, 3, 2); bl(1, 4, 0); plaza = [1 + O, 4 + O]; }
+  else if (area.kind === 'river') { blockRange(0, B - 1, B - 1, B - 1, 2); bl(2, 3, 0); plaza = [2 + O, 3 + O]; }
+  else if (area.kind === 'garden') { blr(2, 2, 3, 3, 3); bl(1, 4, 0); plaza = [1 + O, 4 + O]; }
+  else if (area.kind === 'gate') { bl(2, 2, 0); bl(3, 2, 0); plaza = [2 + O, 2 + O]; feat.bigPlaza = true; }
+  else if (area.kind === 'palace') { blr(3, 0, 5, 1, 3); bl(1, 3, 0); plaza = [1 + O, 3 + O]; }
+  else { bl(2, 3, 0); plaza = [2 + O, 3 + O]; }
+  // extra open chowks and small gardens spread over the big map
+  { const Rx = rng(area.seed * 31); for (let q = 0; q < 5; q++) { const bi = (Rx() * B) | 0, bj = (Rx() * B) | 0; if (Math.abs(bi - O - 2.5) < 3 && Math.abs(bj - O - 2.5) < 3) continue; block(bi, bj, Rx() < 0.5 ? 0 : 3); } }
+  if (area.kind === 'chowk' || area.kind === 'gate') feat.plaza = [(plaza[0] * 5 + 1) * C, (plaza[1] * 5 + 1) * C, 9 * C, 9 * C];
   else feat.plaza = [(plaza[0] * 5 + 1) * C, (plaza[1] * 5 + 1) * C, 4 * C, 4 * C];
-  if (area.kind === 'gate') feat.plaza = [(2 * 5 + 1) * C, (2 * 5 + 1) * C, 9 * C, 4 * C];
+  if (area.kind === 'gate') feat.plaza = [((2 + O) * 5 + 1) * C, ((2 + O) * 5 + 1) * C, 9 * C, 4 * C];
   // heights
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const k = idx(i, j); if (type[k] !== 1) continue;
@@ -135,7 +139,7 @@ export function buildArea(city, area) {
   // home: a house next to the plaza
   const hb = [plaza[0] + 1 > 5 ? plaza[0] - 1 : plaza[0] + 1, plaza[1]];
   let home = [hb[0] * 5 + 2, hb[1] * 5 + 2];
-  if (type[idx(home[0], home[1])] !== 1) { home = [6 + 2, 6 + 1]; }
+  if (type[idx(home[0], home[1])] !== 1) { home = [21 + 2, 21 + 1]; }
   type[idx(home[0], home[1])] = 1;
   height[idx(home[0], home[1])] = 3 * FLOOR;
   for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) {
@@ -144,7 +148,7 @@ export function buildArea(city, area) {
   }
   // neighbours of home: similar heights so friends can hop
   // dada roof: far corner block, tall
-  let dada = [N - 4, 2];
+  let dada = [N - 9, 7];
   if (type[idx(dada[0], dada[1])] !== 1) dada = [3, 3];
   type[idx(dada[0], dada[1])] = 1; height[idx(dada[0], dada[1])] = 4 * FLOOR;
 
@@ -159,7 +163,7 @@ export function buildArea(city, area) {
   }
   // planks across lanes between equal-ish roofs
   const planks = [];
-  for (let tries = 0; tries < 400 && planks.length < 16; tries++) {
+  for (let tries = 0; tries < 1600 && planks.length < 60; tries++) {
     const i = 1 + (R() * (N - 2) | 0), j = 1 + (R() * (N - 2) | 0);
     if (type[idx(i, j)] !== 0) continue;
     if (i % 5 === 0 && j % 5 !== 0 && type[idx(i - 1, j)] === 1 && type[idx(i + 1, j)] === 1) {
@@ -224,7 +228,7 @@ export function buildArea(city, area) {
   }
   if (area.kind === 'pol') {
     // pol gate at lane entrance
-    const gx = 0 * C + C / 2, gz = 15 * C + C / 2;
+    const gx = 0 * C + C / 2, gz = 30 * C + C / 2;
     box(lm, C * 1.2, 7, 1.0, gx, 0, gz - 2.2, 0x9c6644, 0x7f5539, false); box(lm, C * 1.2, 7, 1.0, gx, 0, gz + 2.2, 0x9c6644, 0x7f5539, false);
     box(lm, C * 1.2, 2, 5.4, gx, 7, gz, 0xb08968, 0x7f5539, false);
   }
@@ -241,7 +245,7 @@ export function buildArea(city, area) {
   }
   if (area.kind === 'palace') {
     // Laxmi Vilas: long palace with domes and a clock tower on a lawn
-    const x0 = (3 * 5 + 1) * C, z0 = 1 * C, w = 14 * C - 6, d = 9 * C;
+    const x0 = ((3 + O) * 5 + 1) * C, z0 = (1 + O * 5) * C, w = 14 * C - 6, d = 9 * C;
     const cx = x0 + w / 2, cz = z0 + d / 2 + 6;
     box(lm, w - 6, 9, 14, cx, 0, cz, 0xe8c39e, 0xc97c5d, false);
     box(lm, w - 10, 4, 12, cx, 9, cz, 0xf0d2b0, 0xc97c5d, false);
@@ -251,15 +255,15 @@ export function buildArea(city, area) {
     feat.palace = [cx, cz];
   }
   if (area.kind === 'lake') {
-    feat.water.push({ cx: 15.5 * C, cz: 15.5 * C, r: 4.9 * C, round: true });
+    feat.water.push({ cx: (15.5 + O * 5) * C, cz: (15.5 + O * 5) * C, r: 4.9 * C, round: true });
   }
-  if (area.kind === 'river') feat.water.push({ x0: 0, z0: 25 * C + C, x1: SIZE, z1: SIZE + 60, round: false });
+  if (area.kind === 'river') feat.water.push({ x0: 0, z0: ((B - 1) * 5 + 1) * C, x1: SIZE, z1: SIZE + 60, round: false });
   // trees in gardens
   const greens = [];
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     if (type[idx(i, j)] === 3) { box(greens, C, 0.05, C, i * C + C / 2, 0, j * C + C / 2, 0x6a994e, 0x6a994e, false); if (R() < 0.45) feat.trees.push([i * C + C / 2 + (R() - 0.5) * 2, j * C + C / 2 + (R() - 0.5) * 2]); }
   }
-  if (area.kind === 'river') for (let q = 0; q < 14; q++) feat.trees.push([q * 9 + 4, 25 * C + 2]);
+  if (area.kind === 'river') for (let q = 0; q < SIZE / 9; q++) feat.trees.push([q * 9 + 4, ((B - 1) * 5 + 1) * C - 2]);
   for (const [tx, tz] of feat.trees) { cyl(greens, 0.25, 2.4, tx, 0, tz, 0x6b4423, 6); sphere(greens, 1.9, tx, 3.6, tz, 0x386641, 8); }
 
   // stalls in the plaza
@@ -297,11 +301,11 @@ export function buildArea(city, area) {
   // distant city ring (no collision)
   const far = [], fr = rng(area.seed + 5);
   for (let q = 0; q < 420; q++) {
-    const a = fr() * Math.PI * 2, d = 90 + fr() * 220;
+    const a = fr() * Math.PI * 2, d = SIZE * 0.72 + fr() * 220;
     const x = SIZE / 2 + Math.cos(a) * d, z = SIZE / 2 + Math.sin(a) * d;
     if (area.kind === 'river' && z > SIZE - 20 && z < SIZE + 120) continue;
     if (x > -8 && x < SIZE + 8 && z > -8 && z < SIZE + 8) continue;
-    const h = (2 + (fr() * 4 | 0)) * FLOOR + (d > 200 ? fr() * 20 : 0);
+    const h = (2 + (fr() * 4 | 0)) * FLOOR + (d > SIZE * 0.72 + 110 ? fr() * 20 : 0);
     box(far, 4 + fr() * 6, h, 4 + fr() * 6, x, 0, z, city.walls[(fr() * city.walls.length) | 0], roofCols[0]);
   }
   const farm = new THREE.Mesh(mergeGeometries(nonIndexed(far)), wallMat); group.add(farm);
