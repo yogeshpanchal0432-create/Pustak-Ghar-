@@ -1,0 +1,65 @@
+name: Kaai Po Che APK
+
+on:
+  push:
+    paths:
+      - 'uttarayan/**'
+      - '.github/workflows/uttarayan-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build APK with Android SDK tools
+        working-directory: uttarayan/android
+        run: |
+          set -e
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          PLAT=$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)/android.jar
+          echo "build-tools: $BT  platform: $PLAT"
+          mkdir -p build/gen build/obj assets
+          cp ../index.html assets/index.html
+          "$BT/aapt2" compile --dir res -o build/res.zip
+          "$BT/aapt2" link -o build/base.apk -I "$PLAT" --manifest AndroidManifest.xml \
+            -A assets --java build/gen --min-sdk-version 21 --target-sdk-version 34 \
+            --version-code ${{ github.run_number }} --version-name "1.${{ github.run_number }}" build/res.zip
+          javac --release 8 -classpath "$PLAT" -d build/obj \
+            src/com/kaaipoche/game/MainActivity.java build/gen/com/kaaipoche/game/R.java 2>&1 | grep -v "warning" || true
+          test -f build/obj/com/kaaipoche/game/MainActivity.class
+          "$BT/d8" --lib "$PLAT" --min-api 21 --output build $(find build/obj -name '*.class')
+          (cd build && zip -q base.apk classes.dex)
+          "$BT/zipalign" -f -p 4 build/base.apk build/aligned.apk
+          keytool -genkeypair -keystore build/key.jks -storepass kaaipoche -keypass kaaipoche \
+            -alias kaaipoche -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Kaai Po Che"
+          "$BT/apksigner" sign --ks build/key.jks --ks-pass pass:kaaipoche --key-pass pass:kaaipoche \
+            --out KaaiPoChe.apk build/aligned.apk
+          "$BT/apksigner" verify KaaiPoChe.apk
+          ls -l KaaiPoChe.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KaaiPoChe-apk
+          path: uttarayan/android/KaaiPoChe.apk
+
+      - name: Publish to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=kaai-po-che-latest
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --prerelease \
+              --title "Kaai Po Che! Uttarayan 3D – Android APK" \
+              --notes "Download KaaiPoChe.apk on your Android phone and open it to install."
+          fi
+          gh release upload "$TAG" uttarayan/android/KaaiPoChe.apk --clobber
