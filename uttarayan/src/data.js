@@ -48,11 +48,13 @@ export const MANJOS = [
   { id: 'saado', name: ['સાદો દોરો', 'सादा धागा', 'Plain string'], price: 0, str: 1.0, col: 0xffffff },
   { id: 'surti', name: ['સુરતી માંજો', 'सूरती मांजा', 'Surti manja'], price: 500, str: 1.35, col: 0xff5fa2 },
   { id: 'nav', name: ['9 તારનો માંજો', '9 तार मांजा', '9-ply manja'], price: 1200, str: 1.75, col: 0xffd23f },
+  { id: 'loh', name: ['લોખંડી માંજો (સૌથી પાકો)', 'लोहे जैसा मांजा', 'Iron-strong manja'], price: 0, str: 3.0, col: 0xff3b3b },
 ];
 export const FIRKIS = [
   { id: 'nani', name: ['નાની ફીરકી', 'छोटी फिरकी', 'Small spool'], price: 0, len: 45 },
   { id: 'moti', name: ['મોટી ફીરકી', 'बड़ी फिरकी', 'Big spool'], price: 400, len: 70 },
   { id: 'jumbo', name: ['જમ્બો ફીરકી', 'जंबो फिरकी', 'Jumbo spool'], price: 1000, len: 100 },
+  { id: 'anant', name: ['અનંત ફીરકી (ખૂટે જ નહીં)', 'अनंत फिरकी', 'Endless spool'], price: 0, len: 600 },
 ];
 export const DECOR = [
   { id: 'lights', price: 200 }, { id: 'toran', price: 150 }, { id: 'umbrella', price: 180 },

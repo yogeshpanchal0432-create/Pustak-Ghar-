@@ -71,6 +71,7 @@ export const sfx = {
   good() { [523, 659, 784].forEach((f, i) => tone(f, 0.15, 'triangle', 0.1, i * 0.09)); },
   bad() { tone(200, 0.2, 'square', 0.06); },
   pop() { noise(0.6, 0.35, 400, 'lowpass'); tone(90, 0.5, 'sine', 0.2, 0, -50); },
+  honk() { tone(420, 0.25, 'square', 0.05); tone(520, 0.25, 'square', 0.04); },
   whistle() { tone(900, 0.8, 'sine', 0.05, 0, 900); },
   dhol(strong) { tone(strong ? 90 : 140, 0.25, 'sine', 0.35, 0, -50); noise(0.06, 0.15, 2500, 'bandpass'); },
 };

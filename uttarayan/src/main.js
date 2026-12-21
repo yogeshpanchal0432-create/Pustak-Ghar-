@@ -16,6 +16,10 @@ const DEF = () => ({
 });
 let SV = DEF();
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) SV = Object.assign(DEF(), s); } catch (e) { }
+// Unlimited mode (user's choice): everything owned, money/kites/string never run out
+SV.coins = 999999; SV.spare = 999; SV.tape = 999; SV.tukkal = 999; SV.vaas = true; SV.katar = true;
+SV.owned = { kite: KITE_TYPES.map(k => k.id), manjo: MANJOS.map(k => k.id), firki: FIRKIS.map(k => k.id), decor: DECOR.map(d => d.id) };
+if (!SV.unl) { SV.unl = 1; SV.eq.manjo = 'loh'; SV.eq.firki = 'anant'; }
 let saveTimer = 0;
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch (e) { } }
 
@@ -34,9 +38,10 @@ const realDay = (() => { const d = new Date(); return d.getMonth() === 0 && (d.g
 const canvas = $('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: SV.gfx > 0, powerPreference: 'high-performance', preserveDrawingBuffer: false });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 900);
-scene.fog = new THREE.Fog(0xbfe3ff, 90, 420);
+const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 2200);
+scene.fog = new THREE.Fog(0xbfe3ff, 120, 900);
 const hemi = new THREE.HemisphereLight(0xdfefff, 0x8a7560, 0.9); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff1d6, 1.6); scene.add(sun); scene.add(sun.target);
 sun.shadow.mapSize.set(1024, 1024);
@@ -46,7 +51,7 @@ function applyGfx() {
   const q = SV.gfx;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q === 0 ? 1 : q === 1 ? 1.5 : 2));
   renderer.shadowMap.enabled = q === 2; sun.castShadow = q === 2;
-  scene.fog.far = q === 0 ? 260 : 420;
+  scene.fog.far = q === 0 ? 500 : 900;
   resize();
 }
 function resize() {
@@ -57,7 +62,7 @@ function resize() {
 addEventListener('resize', resize);
 
 // sky dome
-const skyGeo = new THREE.SphereGeometry(600, 24, 12);
+const skyGeo = new THREE.SphereGeometry(1800, 24, 12);
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false,
   uniforms: { top: { value: new THREE.Color(0x4fa3ff) }, bot: { value: new THREE.Color(0xcfe9ff) }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color(0xfff2cc) } },
@@ -229,6 +234,7 @@ function loadArea() {
   // background sky kites
   buildSkyKites();
   buildClouds();
+  buildTraffic();
   // dada
   G.flyers = []; G.nextSpawn = 0;
   minimapBg = G.area.minimap;
@@ -267,6 +273,40 @@ function buildDecor() {
     for (let i = 0; i < 8; i++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), new THREE.MeshBasicMaterial({ color: KITE_COLORS[i % 8][1], side: THREE.DoubleSide })); f.rotation.z = Math.PI / 4; f.position.set(x + 1.95, y + 1.8 - Math.sin(i / 7 * Math.PI) * 0.3, z - 1.8 + i * 0.5); f.rotation.y = Math.PI / 2; homeDecor.add(f); }
   }
   G.dyn.add(homeDecor);
+}
+
+// traffic on the ring road: rickshaws, cars and scooters
+let traffic = [];
+function vehicle(kind) {
+  const g = new THREE.Group(); const B = (w, h, d, x, y, z, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+  const wheel = (x, z, r) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.2, 10), mat(0x111111)); w.rotation.z = Math.PI / 2; w.position.set(x, r, z); g.add(w); };
+  if (kind === 'rick') { B(1.3, 0.7, 2.4, 0, 0.75, 0, 0x2a9d48); B(1.35, 0.9, 1.8, 0, 1.55, -0.2, 0xffd23f); B(1.1, 0.6, 0.05, 0, 1.4, 0.75, 0x9fd3ff); wheel(0, 1.0, 0.3); wheel(-0.6, -0.8, 0.3); wheel(0.6, -0.8, 0.3); }
+  else if (kind === 'car') { const c = pick([0xffffff, 0xc0c0c0, 0xe63946, 0x1d3557, 0x222222]); B(1.8, 0.7, 4.0, 0, 0.65, 0, c); B(1.6, 0.6, 2.1, 0, 1.3, -0.2, c); B(1.5, 0.45, 0.05, 0, 1.3, 0.86, 0x9fd3ff); for (const [x, z] of [[-0.85, 1.3], [0.85, 1.3], [-0.85, -1.3], [0.85, -1.3]]) wheel(x, z, 0.35); }
+  else { B(0.5, 0.5, 1.6, 0, 0.7, 0, pick([0xe63946, 0x3a86ff, 0x222222, 0xffffff])); wheel(0, 0.6, 0.28); wheel(0, -0.6, 0.28); const rider = makePerson({ shirt: pick([0xffffff, 0x3a86ff, 0xf77f00]), pants: 0x333333, scale: 0.9 }); rider.root.position.set(0, 0.25, -0.2); animPerson(rider, 'sit', 0); g.add(rider.root); }
+  return g;
+}
+function buildTraffic() {
+  traffic = []; const per = 4 * (SIZE + 12);
+  const n = [8, 14, 20][SV.gfx];
+  for (let i = 0; i < n; i++) {
+    const kind = pick(['rick', 'rick', 'car', 'scooter']); const m = vehicle(kind); G.dyn.add(m);
+    const dir = i % 2 ? 1 : -1;
+    traffic.push({ m, s: R() * per, sp: (kind === 'car' ? 9 : kind === 'rick' ? 7 : 8) * (0.8 + R() * 0.4), dir, per, kind, honk: 5 + R() * 20 });
+  }
+}
+function updateTraffic(dt) {
+  const L = SIZE + 12, o = -6;
+  for (const v of traffic) {
+    v.s = (v.s + v.sp * v.dir * dt + v.per) % v.per;
+    const lane = v.dir > 0 ? -1.8 : 1.8; let s = v.s, x, z, yaw;
+    if (s < L) { x = o + s; z = o - lane; yaw = Math.PI / 2; }
+    else if (s < 2 * L) { x = o + L; z = o + (s - L); x += lane; yaw = 0; }
+    else if (s < 3 * L) { x = o + L - (s - 2 * L); z = o + L + lane; yaw = -Math.PI / 2; }
+    else { x = o; z = o + L - (s - 3 * L); x -= lane; yaw = Math.PI; }
+    v.m.position.set(x, 0, z); v.m.rotation.y = v.dir > 0 ? yaw : yaw + Math.PI;
+    v.honk -= dt; if (v.honk <= 0) { v.honk = 15 + R() * 25; if (v.m.position.distanceTo(P.p) < 30) A.sfx.honk(); }
+    if (Math.hypot(x - P.p.x, z - P.p.z) < 1.4 && P.p.y < 1 && P.state === 'walk') { P.p.x += (P.p.x - x) * 0.5; P.p.z += (P.p.z - z) * 0.5; A.sfx.honk(); }
+  }
 }
 
 // background kites (instanced) + their strings
@@ -341,7 +381,7 @@ function stepKite(k, dt, time, energyF = 1) {
   k.el += (e0 - k.el) * 0.22 * dt;
   if (ws < 0.15 && !k.pull) k.el -= 0.28 * dt;
   if (k.pull) { k.el += 0.38 * dt * ty.lift * energyF; k.L = Math.max(6, k.L - 1.2 * dt); }
-  if (k.slack) { k.L = Math.min(k.maxL, k.L + 7 * dt * (0.4 + ws)); k.el -= 0.1 * dt; }
+  if (k.slack) { k.L = Math.min(k.maxL, k.L + (7 + k.L * 0.12) * dt * (0.4 + ws)); k.el -= 0.1 * dt; }
   if (k.reeling) { k.L = Math.max(1, k.L - 14 * dt); }
   const wob = Math.max(0, 1.25 - ty.stab * k.kinna) + (1 - k.hp / 100) * 0.9;
   k.az += Math.sin(time * 2.3 + k.seed) * 0.22 * wob * dt; k.el += Math.cos(time * 1.9 + k.seed) * 0.16 * wob * dt;
@@ -350,6 +390,7 @@ function stepKite(k, dt, time, energyF = 1) {
   k.pos.set(k.anchor.x + Math.sin(k.az) * Math.cos(k.el) * L, k.anchor.y + Math.sin(k.el) * L, k.anchor.z + Math.cos(k.az) * Math.cos(k.el) * L);
   k.tension = k.pull ? 1 : k.slack ? 0.15 : 0.55;
   k.mesh.position.copy(k.pos);
+  if (!k.baseScale) k.baseScale = k.mesh.scale.x; k.mesh.scale.setScalar(k.baseScale * Math.max(1, L / 55));
   k.mesh.lookAt(k.anchor);
   const bank = k.sx * 0.6 + Math.sin(time * 3 + k.seed) * 0.12 * (1 + wob * 2);
   k.mesh.userData.inner.rotation.z = lerp(k.mesh.userData.inner.rotation.z, bank, 0.1);
@@ -564,6 +605,7 @@ function updatePech(dt) {
   $('pechFill').style.left = (50 + clamp(pc.prog, -1, 1) * 50) + '%';
   if (Math.random() < dt * 8) vib(10);
   if (pc.t > 7) pc.prog += Math.sign(pc.prog || (R() - 0.5)) * 2;
+  if (pc.prog <= -1 && R() < 0.85) { pc.prog = -0.2; banner(['બચી ગઈ! પાકી દોરી 💪', 'बच गई! पक्की डोर 💪', 'Saved! Strong string 💪'][SV.lang], 1.4, 'gold'); }
   if (pc.prog >= 1) winPech(f);
   else if (pc.prog <= -1) losePech(f);
 }
@@ -586,7 +628,7 @@ function losePech(f) {
   G.pech = null; $('pechBar').classList.add('hide');
   const k = myKite; myKite = null;
   cutKite(k, 'me', null);
-  P.state = 'walk'; SV.spare = Math.max(0, SV.spare - 1); SV.kiteHP = 100;
+  P.state = 'walk'; SV.kiteHP = 100;
   banner(t('yourCut'), 2.6, 'red'); A.sfx.sad(); vib(200);
   f.cool = G.tm + 5;
   if (G.mode === 'duel') { G.duel.cpu++; duelNext(); return; }
@@ -942,7 +984,7 @@ function updatePlayer(dt, time) {
     const spd = (mag > 0.7 ? 7 : 3.6) * (SV.energy < 10 ? 0.75 : 1) * (P.carrying ? 0.8 : 1);
     const dx = mx / ml * spd * mag * dt, dz = mz / ml * spd * mag * dt;
     tryMove(P.p.x + dx, P.p.z, dx, 0); tryMove(P.p.x, P.p.z + dz, 0, dz);
-    P.p.x = clamp(P.p.x, 0.4, SIZE - 0.4); P.p.z = clamp(P.p.z, 0.4, SIZE - 0.4);
+    P.p.x = clamp(P.p.x, -11.5, SIZE + 11.5); P.p.z = clamp(P.p.z, -11.5, SIZE + 11.5);
     P.yaw = Math.atan2(mx, mz) * 1; P.speed = spd * mag;
     if (P.onGround) animPerson(pr, mag > 0.7 ? 'run' : 'walk', dt, P.speed);
     if (mag > 0.7) SV.energy = Math.max(0, SV.energy - dt * 0.15);
@@ -1123,7 +1165,7 @@ function doSnip() {
 }
 function knockPlayer() {
   if (P.state === 'climb') return;
-  if (myKite) { const k = myKite; myKite = null; cutKite(k, 'me', null); SV.spare = Math.max(0, SV.spare - 1); $('pechBar').classList.add('hide'); G.pech = null; A.setSarr(0); }
+  if (myKite) return;
   P.state = 'stun'; P.stun = 1.6; A.sfx.pop(); vib(150);
   banner(t('revenge'), 2.2, 'red'); updateButtons();
 }
@@ -1160,9 +1202,9 @@ function updateHUD(dt) {
   const h = SV.time / 60;
   const dayName = SV.day % 2 === 1 ? t('uttarayan') : t('vasi');
   $('clock').textContent = G.mode === 'world' ? `${t('day')} ${SV.day} · ${dayName} · ${fmtTime(SV.time)}` : '';
-  $('coins').textContent = SV.coins;
+  $('coins').textContent = '∞';
   $('enFill').style.width = SV.energy + '%';
-  $('kitesN').textContent = SV.spare;
+  $('kitesN').textContent = '∞';
   $('windTxt').textContent = Math.round(G.wind.s * 30) + ' km/h';
   $('windArrow').style.transform = `rotate(${(-G.wind.dir + cam.yaw) * 180 / Math.PI}deg)`;
   if (myKite) {
@@ -1340,10 +1382,10 @@ function openShop(tab) {
   if (shopTab === 'firki') items = FIRKIS.map(k => card('🎡 ' + tl(k.name), `${k.len} m`, k.price, 'buyEq', 'firki:' + k.id, st('firki', k.id))).join('');
   if (shopTab === 'items') items = card('🩹 ' + t('tape'), `${SV.tape}`, 30, 'buyItem', 'tape', 'buy') + card('🏮 ' + t('tukkals'), `${SV.tukkal}`, 60, 'buyItem', 'tukkal', 'buy') + card('🎋 ' + t('vaas'), '', 250, 'buyItem', 'vaas', SV.vaas ? 'owned' : 'buy') + card('✂️ ' + t('katar'), '', 200, 'buyItem', 'katar', SV.katar ? 'owned' : 'buy');
   if (shopTab === 'decor') items = DECOR.map(d => card({ lights: '💡', toran: '🎏', umbrella: '⛱️', gadla: '🛏️', speaker: '🔊', flags: '🚩' }[d.id] + ' ' + t(d.id), t('homeRoof'), d.price, 'buyDecor', d.id, SV.owned.decor.includes(d.id) ? 'owned' : 'buy')).join('');
-  openModal(`${head('🪁 ' + t('shop') + ` <span class="coin">🪙 ${SV.coins}</span>`)}<div class="ctabs">${tabs.map(([id, l]) => btn('shopTab', l, id, id === shopTab ? 'sel' : '')).join('')}</div><div class="cards">${items}</div>`, 'wide');
+  openModal(`${head('🪁 ' + t('shop') + ` <span class="coin">🪙 ∞</span>`)}<div class="ctabs">${tabs.map(([id, l]) => btn('shopTab', l, id, id === shopTab ? 'sel' : '')).join('')}</div><div class="cards">${items}</div>`, 'wide');
 }
 ACTIONS.shopTab = v => openShop(v);
-function pay(n) { if (SV.coins < n) { A.sfx.bad(); banner(t('notEnough'), 1.5, 'red'); return false; } SV.coins -= n; A.sfx.coin(); return true; }
+function pay(n) { A.sfx.coin(); return true; }
 ACTIONS.buyEq = v => {
   const [kind, id] = v.split(':'); const list = kind === 'kite' ? KITE_TYPES : kind === 'manjo' ? MANJOS : FIRKIS;
   const it = list.find(x => x.id === id);
@@ -1694,7 +1736,7 @@ function frame(now) {
     if (G.mode === 'world') aiCuts(dt);
     updateFree(dt, time); updateLootsTouch(); updateKids(dt);
     updateBirds(dt, time); updatePeople(dt, time); updateDancers(dt); updateTukkals(dt, time);
-    updateSkyKites(time);
+    updateSkyKites(time); updateTraffic(dt);
     for (const c of clouds) { c.position.x += Math.sin(G.wind.dir) * G.wind.s * dt * 2; c.position.z += Math.cos(G.wind.dir) * G.wind.s * dt * 2; }
     if (G.area.waterMeshes) for (const w of G.area.waterMeshes) w.material.color.setHSL(0.56, 0.45, 0.38 + Math.sin(time) * 0.02);
     updateSky(); updateHUD(dt);

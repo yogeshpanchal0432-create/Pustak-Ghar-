@@ -288,6 +288,20 @@ export function buildArea(city, area) {
   // ground
   const gm = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE), new THREE.MeshLambertMaterial({ map: GROUND }));
   gm.rotation.x = -Math.PI / 2; gm.position.set(SIZE / 2, 0, SIZE / 2); gm.receiveShadow = true; group.add(gm);
+  // ring road around the area: asphalt, footpath and dashed centre line
+  const RW = 12, roadG = [], lineG = [];
+  for (const [x, z, w, d] of [[SIZE / 2, -RW / 2, SIZE + 2 * RW, RW], [SIZE / 2, SIZE + RW / 2, SIZE + 2 * RW, RW], [-RW / 2, SIZE / 2, RW, SIZE], [SIZE + RW / 2, SIZE / 2, RW, SIZE]]) {
+    box(roadG, w, 0.04, d, x, 0, z, 0x3a3a3c, 0x3a3a3c, false);
+  }
+  for (let q = -RW; q < SIZE + RW; q += 6) {
+    box(lineG, 3, 0.05, 0.25, q + 1.5, 0, -RW / 2, 0xf1f1f1, 0xf1f1f1, false); box(lineG, 3, 0.05, 0.25, q + 1.5, 0, SIZE + RW / 2, 0xf1f1f1, 0xf1f1f1, false);
+    box(lineG, 0.25, 0.05, 3, -RW / 2, 0, q + 1.5, 0xf1f1f1, 0xf1f1f1, false); box(lineG, 0.25, 0.05, 3, SIZE + RW / 2, 0, q + 1.5, 0xf1f1f1, 0xf1f1f1, false);
+  }
+  for (let q = 0; q < SIZE; q += 16) { // street lamps along the inner footpath
+    for (const [x, z] of [[q + 2, -0.6], [q + 2, SIZE + 0.6], [-0.6, q + 2], [SIZE + 0.6, q + 2]]) { cyl(lineG, 0.07, 5, x, 0, z, 0x555555, 5); box(lineG, 0.5, 0.15, 0.5, x, 5, z, 0xfff3c4, 0xfff3c4, false); }
+  }
+  const roadM = new THREE.Mesh(mergeGeometries(nonIndexed(roadG.concat(lineG))), new THREE.MeshLambertMaterial({ vertexColors: true, map: textures().FACADE }));
+  roadM.receiveShadow = true; group.add(roadM);
   const outer = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshLambertMaterial({ color: 0x9d8f78 }));
   outer.rotation.x = -Math.PI / 2; outer.position.set(SIZE / 2, -0.05, SIZE / 2); group.add(outer);
   // water
@@ -313,7 +327,7 @@ export function buildArea(city, area) {
   // walkable surfaces api
   const solids = feat.solid || [];
   function cellTop(x, z) {
-    if (x < 0 || z < 0 || x >= SIZE || z >= SIZE) return 99;
+    if (x < 0 || z < 0 || x >= SIZE || z >= SIZE) return (x > -12 && z > -12 && x < SIZE + 12 && z < SIZE + 12) ? 0 : 99;
     const i = Math.floor(x / C), j = Math.floor(z / C);
     const k = idx(i, j);
     if (type[k] === 1) return height[k];
@@ -330,7 +344,7 @@ export function buildArea(city, area) {
   function isWater(x, z) {
     for (const w of feat.water) {
       if (w.round) { if (Math.hypot(x - w.cx, z - w.cz) < w.r) return true; }
-      else if (x >= w.x0 && x <= w.x1 && z >= w.z0) return true;
+      else if (z >= w.z0) return true;
     }
     return false;
   }
