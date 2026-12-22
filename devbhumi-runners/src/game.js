@@ -169,7 +169,7 @@ function sim(dt) {
   for (const k in G.power) if (G.power[k] > 0) { G.power[k] -= dt; if (G.power[k] <= 0) { if (k === 'mast') { AUDIO.fever = false; UI.mast(false); G.inv = 1; } if (k === 'glide') { P.fly = 0; P.vy = 0; G.inv = 1.5; } } }
   G.inv = Math.max(0, G.inv - dt); G.stumble = Math.max(0, G.stumble - dt); if (DOG.t > 0) { DOG.t -= dt; if (DOG.t <= 0) DOG.leave = 1.2; }
   /* sideways */
-  const tx = P.lane * LANE, dx = tx - P.x, step = 14.5 * dt * (1 + G.v / 60); P.x = Math.abs(dx) <= step ? tx : P.x + Math.sign(dx) * step;
+  const tx = P.lane * LANE, dx = tx - P.x, step = Math.min(8.2 + G.v * .07, 2.2 + Math.abs(dx) * 11) * dt; /* eases into the lane */ P.x = Math.abs(dx) <= step ? tx : P.x + Math.sign(dx) * step;
   /* up and down */
   if (P.fly > 0) { const n = Math.round(G.dist / ZONE_LEN) * ZONE_LEN, tun = n > 0 ? smooth(34, 16, Math.abs(G.dist - n)) : 0; P.y = damp(P.y, lerp(FLY_Y, 5.2, tun), 4, dt); P.ground = false; }
   else {

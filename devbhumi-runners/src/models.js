@@ -1,10 +1,11 @@
 /* ---------- Runners, the Yeti and Sheru the dog ---------- */
+/* ids are the first-release names: saved games refer to them, so they stay. */
 const HEROES = [
-  { id: 'veeru', name: 'વીરુ', en: 'Veeru', price: 0, perk: 'બધામાં સરખો, શરૂઆત માટે મસ્ત', skin: '#c98a5b', hair: '#23150f', top: '#e23d28', trim: '#ffd35a', leg: '#27466e', shoe: '#f4f1e8', cap: 'pahadi', pack: '#2f8f83' },
-  { id: 'gauri', name: 'ગૌરી', en: 'Gauri', price: 1500, perk: 'મેગ્નેટ 40% લાંબું ચાલે', skin: '#d29a6c', hair: '#1d110d', top: '#d81e6f', trim: '#ffe08a', leg: '#5b2a86', shoe: '#ffcf3f', braid: true, skirt: '#7b2fa8', scarf: '#ffb21a' },
-  { id: 'bunty', name: 'બન્ટી', en: 'Bunty', price: 4000, perk: 'દર 5 સિક્કે 1 સિક્કો મફત', skin: '#b87848', hair: '#120c0a', top: '#18a7c9', trim: '#ffffff', leg: '#c7a24e', shoe: '#ff6b1a', shades: true, hat: '#f3c43d', pack: '#e4572e' },
-  { id: 'dadi', name: 'દાદી', en: 'Dadi', price: 8000, perk: 'દરેક રન શેરુ સાથે શરૂ થાય', skin: '#c48e66', hair: '#f1eee8', top: '#7a1f2b', trim: '#f2c14e', leg: '#7a1f2b', shoe: '#8b5a2b', bun: true, skirt: '#9b2335', scarf: '#f6efe0', glasses: true },
-  { id: 'himu', name: 'હિમુ', en: 'Himu', price: 15000, perk: 'જોશ મીટર 35% ઝડપથી ભરાય', yeti: true, skin: '#6fb7dd', hair: '#f4fbff', top: '#eef8ff', trim: '#ff8a2a', leg: '#dcebf5', shoe: '#7fc4e6', scarf: '#ff5a36' }
+  { id: 'veeru', name: 'મયંક', en: 'Mayank', price: 0, perk: 'બધામાં સરખો, શરૂઆત માટે મસ્ત', skin: '#c98a5b', hair: '#23150f', top: '#e23d28', trim: '#ffd35a', leg: '#27466e', shoe: '#f4f1e8', cap: 'pahadi', pack: '#2f8f83' },
+  { id: 'gauri', name: 'મીત', en: 'Meet', price: 1500, perk: 'મેગ્નેટ 40% લાંબું ચાલે', skin: '#d29a6c', hair: '#1d110d', top: '#1c9a55', trim: '#ffe08a', leg: '#2b2f45', shoe: '#ffcf3f', band: '#ff7a1a', pack: '#ff7a1a' },
+  { id: 'bunty', name: 'યોગેશ', en: 'Yogesh', price: 4000, perk: 'દર 5 સિક્કે 1 સિક્કો મફત', skin: '#b87848', hair: '#120c0a', top: '#18a7c9', trim: '#ffffff', leg: '#c7a24e', shoe: '#ff6b1a', shades: true, hat: '#f3c43d', pack: '#e4572e' },
+  { id: 'dadi', name: 'જીત', en: 'Jeet', price: 8000, perk: 'દરેક રન શેરુ સાથે શરૂ થાય', skin: '#c48e66', hair: '#1a100c', top: '#7a35b8', trim: '#ffd35a', leg: '#23324d', shoe: '#ffffff', beanie: '#ffc02e', glasses: true, pack: '#22b5a4' },
+  { id: 'himu', name: 'તીર્થ', en: 'Tirth', price: 15000, perk: 'જોશ મીટર 35% ઝડપથી ભરાય', skin: '#c98f63', hair: '#1d120d', top: '#eef8ff', trim: '#ff8a2a', leg: '#1f5f8f', shoe: '#ff5a36', beanie: '#ff5a36', scarf: '#ff8a2a' }
 ];
 const YETI = { id: 'yeti', yeti: true, big: true, skin: '#5c9fca', hair: '#f3f8fc', top: '#e9f2f8', trim: '#8e2a1e', leg: '#d5e3ee', shoe: '#5c9fca' };
 
@@ -44,6 +45,8 @@ function makeRunner(c) {
       if (c.braid) { for (let i = 0; i < 6; i++) b.sph(Math.sin(i) * .02, .12 - i * .1, .28 + i * .012, .075 - i * .005, .07, .07, c.hair, 9); b.sph(0, -.46, .35, .05, .06, .05, c.trim, 8); }
       if (c.bun) b.sph(0, .5, .16, .14, .13, .14, c.hair, 12);
       if (c.cap) { b.cyl(0, .5, .01, .25, .285, .2, '#3a4048', 16); b.cyl(0, .41, .01, .292, .292, .075, '#c8202f', 16); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; b.sph(Math.cos(a) * .292, .41, .01 + Math.sin(a) * .292, .024, .024, .024, i % 2 ? '#ffd35a' : '#fff', 6); } }
+      if (c.band) b.torus(0, .37, .02, .275, .04, c.band, Math.PI / 2 - .1);
+      if (c.beanie) { b.sph(0, .42, .02, .3, .21, .285, c.beanie, 16); b.torus(0, .385, .01, .285, .05, '#ffffff', Math.PI / 2); b.sph(0, .65, .02, .08, .08, .08, '#ffffff', 10); }
       if (c.hat) { b.cyl(0, .43, 0, .45, .47, .035, c.hat, 20); b.sph(0, .44, 0, .285, .2, .285, c.hat, 14); b.torus(0, .46, 0, .282, .028, '#d1401f', Math.PI / 2); }
       if (c.shades) { b.rbox(-.105, .25, -.245, .17, .11, .05, .02, '#10131c'); b.rbox(.105, .25, -.245, .17, .11, .05, .02, '#10131c'); b.box(0, .27, -.26, .08, .025, .02, '#10131c'); }
       if (c.glasses) { b.torus(-.1, .25, -.262, .07, .012, '#3b2a20'); b.torus(.1, .25, -.262, .07, .012, '#3b2a20'); }

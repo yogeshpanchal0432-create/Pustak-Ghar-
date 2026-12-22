@@ -71,11 +71,11 @@ const UI = {
   warnLane(l) { const e = document.createElement('b'); e.className = 'rock'; e.textContent = '!'; e.style.left = 50 + l * 24 + '%'; $('hud').append(e); AUDIO.play('no'); setTimeout(() => e.remove(), 1100); },
   hint(k) { const h = $('hint'), T = { swipe: ['ડાબે કે જમણે સ્વાઇપ કરો', 'h'], up: ['ઉપર સ્વાઇપ કરો, કૂદો!', 'u'], down: ['નીચે સ્વાઇપ કરો, સરકો!', 'd'] }[k]; h.className = T ? 'on ' + T[1] : ''; if (T) h.innerHTML = `<i></i><span>${T[0]}</span>`; }
 };
-/* Touch: a swipe acts as soon as it is clear, and one long drag can hold several moves. */
+/* Touch: a swipe acts as soon as it is clear, and changes one lane at most: lift the finger for the next lane. */
 (() => {
-  let sx, sy, id = null, moved = false, tap = 0; const el = $('touch');
-  el.addEventListener('pointerdown', e => { AUDIO.init(); if (id !== null) return; id = e.pointerId; sx = e.clientX; sy = e.clientY; moved = false; try { el.setPointerCapture(id); } catch (_) { /* ignore */ } });
-  el.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const dx = e.clientX - sx, dy = e.clientY - sy, m = Math.max(24, Math.min(innerWidth, innerHeight) * .06); if (Math.max(Math.abs(dx), Math.abs(dy)) < m) return; if (moved && Math.max(Math.abs(dx), Math.abs(dy)) < m * 2) return; moved = true; sx = e.clientX; sy = e.clientY; if (Math.abs(dx) > Math.abs(dy)) move(Math.sign(dx)); else dy < 0 ? jump() : slide(); });
+  let sx, sy, id = null, moved = false, side = false, tap = 0; const el = $('touch');
+  el.addEventListener('pointerdown', e => { AUDIO.init(); if (id !== null) return; id = e.pointerId; sx = e.clientX; sy = e.clientY; moved = side = false; try { el.setPointerCapture(id); } catch (_) { /* ignore */ } });
+  el.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const dx = e.clientX - sx, dy = e.clientY - sy, m = Math.max(24, Math.min(innerWidth, innerHeight) * .06); if (Math.max(Math.abs(dx), Math.abs(dy)) < m) return; if (moved && Math.max(Math.abs(dx), Math.abs(dy)) < m * 2) return; moved = true; sx = e.clientX; sy = e.clientY; if (Math.abs(dx) > Math.abs(dy)) { if (!side) move(Math.sign(dx)); side = true; } else dy < 0 ? jump() : slide(); });
   const up = e => { if (e.pointerId !== id) return; id = null; if (!moved && e.type === 'pointerup') { const n = performance.now(); if (n - tap < 330) { whistle(); tap = 0; } else tap = n; } };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   addEventListener('keydown', e => { if (e.repeat) return; const k = e.key; if (G.state === 'run') { if (k === 'ArrowLeft' || k === 'a') move(-1); else if (k === 'ArrowRight' || k === 'd') move(1); else if (k === 'ArrowUp' || k === 'w') jump(); else if (k === 'ArrowDown' || k === 's') slide(); else if (k === ' ') whistle(); else if (k === 'Escape' || k === 'p') UI.pause(); else return; e.preventDefault(); } else if (k === 'Enter' && document.activeElement === document.body) { const b = document.querySelector('.play'); if (b) b.click(); } });
