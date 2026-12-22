@@ -1,0 +1,72 @@
+name: Nana Drop APK
+
+on:
+  push:
+    paths:
+      - 'nana-drop/**'
+      - '.github/workflows/nana-drop-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # Reuse the signing key between builds so a new APK installs over the old one
+      - uses: actions/cache@v4
+        with:
+          path: nana-drop/android/key.jks
+          key: nana-drop-signing-key-v1
+
+      - name: Build APK with Android SDK tools
+        working-directory: nana-drop/android
+        run: |
+          set -e
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          PLAT=$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)/android.jar
+          echo "build-tools: $BT  platform: $PLAT"
+          mkdir -p build/gen build/obj assets
+          cp ../index.html assets/index.html
+          "$BT/aapt2" compile --dir res -o build/res.zip
+          "$BT/aapt2" link -o build/base.apk -I "$PLAT" --manifest AndroidManifest.xml \
+            -A assets --java build/gen --min-sdk-version 21 --target-sdk-version 34 \
+            --version-code ${{ github.run_number }} --version-name "1.${{ github.run_number }}" build/res.zip
+          mkdir -p build/obj
+          javac --release 8 -classpath "$PLAT" -d build/obj \
+            src/com/nanadrop/game/MainActivity.java build/gen/com/nanadrop/game/R.java 2>&1 | grep -v "warning" || true
+          test -f build/obj/com/nanadrop/game/MainActivity.class
+          "$BT/d8" --lib "$PLAT" --min-api 21 --output build $(find build/obj -name '*.class')
+          (cd build && zip -q base.apk classes.dex)
+          "$BT/zipalign" -f -p 4 build/base.apk build/aligned.apk
+          test -f key.jks || keytool -genkeypair -keystore key.jks -storepass nanadrop -keypass nanadrop \
+            -alias nanadrop -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=NanaDrop"
+          "$BT/apksigner" sign --ks key.jks --ks-pass pass:nanadrop --key-pass pass:nanadrop \
+            --out NanaDrop.apk build/aligned.apk
+          "$BT/apksigner" verify NanaDrop.apk
+          ls -l NanaDrop.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NanaDrop-apk
+          path: nana-drop/android/NanaDrop.apk
+
+      - name: Publish to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=nana-drop-latest
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --prerelease \
+              --title "Nana Drop – Android APK" \
+              --notes "Download NanaDrop.apk on your Android phone and open it to install."
+          fi
+          gh release upload "$TAG" nana-drop/android/NanaDrop.apk --clobber
