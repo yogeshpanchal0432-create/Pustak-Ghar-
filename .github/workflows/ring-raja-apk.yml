@@ -1,0 +1,77 @@
+name: Ring Raja APK
+
+on:
+  push:
+    paths:
+      - 'ring-raja/**'
+      - '.github/workflows/ring-raja-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # Reuse the signing key between builds so a new APK installs over the old one
+      - uses: actions/cache@v4
+        with:
+          path: ring-raja/android/key.jks
+          key: ringraja-signing-key-v1
+
+      - name: Build APK with Android SDK tools
+        working-directory: ring-raja/android
+        run: |
+          set -e
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          PLAT=$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)/android.jar
+          echo "build-tools: $BT  platform: $PLAT"
+          mkdir -p build/gen build/obj assets
+          # Offline app: use the bundled font in place of Google Fonts
+          cp fonts/baloo.woff2 assets/
+          sed -e '/fonts.gstatic.com\|preconnect/d' \
+              -e 's#<link href="https://fonts.googleapis.com[^>]*>#<style>@font-face{font-family:"Baloo Bhai 2";font-weight:400 800;src:url(baloo.woff2) format("woff2")}</style>#' \
+              ../index.html > assets/index.html
+          grep -q 'baloo.woff2' assets/index.html
+          ! grep -q 'googleapis' assets/index.html
+          "$BT/aapt2" compile --dir res -o build/res.zip
+          "$BT/aapt2" link -o build/base.apk -I "$PLAT" --manifest AndroidManifest.xml \
+            -A assets --java build/gen --min-sdk-version 21 --target-sdk-version 34 \
+            --version-code ${{ github.run_number }} --version-name "1.${{ github.run_number }}" build/res.zip
+          javac --release 8 -classpath "$PLAT" -d build/obj \
+            src/com/ringraja/game/MainActivity.java build/gen/com/ringraja/game/R.java 2>&1 | grep -v "warning" || true
+          test -f build/obj/com/ringraja/game/MainActivity.class
+          "$BT/d8" --lib "$PLAT" --min-api 21 --output build $(find build/obj -name '*.class')
+          (cd build && zip -q base.apk classes.dex)
+          "$BT/zipalign" -f -p 4 build/base.apk build/aligned.apk
+          test -f key.jks || keytool -genkeypair -keystore key.jks -storepass ringraja -keypass ringraja \
+            -alias ringraja -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Ring Raja"
+          "$BT/apksigner" sign --ks key.jks --ks-pass pass:ringraja --key-pass pass:ringraja \
+            --out RingRaja.apk build/aligned.apk
+          "$BT/apksigner" verify RingRaja.apk
+          ls -l RingRaja.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RingRaja-apk
+          path: ring-raja/android/RingRaja.apk
+
+      - name: Publish to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=ring-raja-latest
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --prerelease \
+              --title "Ring Raja – Android APK" \
+              --notes "Download RingRaja.apk on your Android phone and open it to install."
+          fi
+          gh release upload "$TAG" ring-raja/android/RingRaja.apk --clobber
